@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session, abort, url_for
+from flask import Flask, render_template, request, redirect, session
 from flask_mail import Mail, Message
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
@@ -6,10 +6,6 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 import random
 import os
-import requests
-from datetime import datetime
-from livros import catalogo
-
 print(os.path.abspath("site.db"))
 
 from livros import catalogo, Livro
@@ -28,335 +24,6 @@ app.config["MAIL_USERNAME"] = "inkdreams61@gmail.com"
 app.config["MAIL_PASSWORD"] = "bajedtwwtsvrifmh"
 
 mail = Mail(app)
-
-def consultar_clima(latitude, longitude):
-    """Consulta as condições meteorológicas atuais."""
-
-    url = "https://api.open-meteo.com/v1/forecast"
-
-    parametros = {
-        "latitude": latitude,
-        "longitude": longitude,
-        "current": "temperature_2m,apparent_temperature,weather_code,is_day",
-        "timezone": "auto"
-    }
-
-    try:
-        resposta = requests.get(
-            url,
-            params=parametros,
-            timeout=10
-        )
-
-        resposta.raise_for_status()
-
-        dados = resposta.json()
-
-        clima = dados["current"]
-
-        return {
-            "temperatura": clima["temperature_2m"],
-            "sensacao_termica": clima["apparent_temperature"],
-            "codigo_clima": clima["weather_code"],
-            "dia": clima["is_day"]
-        }
-
-    except requests.RequestException as erro:
-        print(f"Erro ao consultar o clima: {erro}")
-        return None
-
-
-def consultar_cidade(latitude, longitude):
-
-    url = "https://geocoding-api.open-meteo.com/v1/reverse"
-
-    parametros = {
-        "latitude": latitude,
-        "longitude": longitude,
-        "language": "pt",
-        "format": "json"
-    }
-
-    try:
-
-        resposta = requests.get(
-            url,
-            params=parametros,
-            timeout=10
-        )
-
-        resposta.raise_for_status()
-
-        dados = resposta.json()
-
-        resultados = dados.get("results", [])
-
-        if resultados:
-
-            local = resultados[0]
-
-            cidade = local.get("name", "Cidade desconhecida")
-            estado = local.get("admin1", "")
-
-            if estado:
-                return f"{cidade}, {estado}"
-
-            return cidade
-
-        return "Localização não identificada"
-
-    except requests.RequestException as erro:
-
-        print(f"Erro ao consultar a cidade: {erro}")
-
-        return "Cidade não identificada"
-
-
-    
-def identificar_clima(codigo):
-    if codigo == 0:
-        return "Ensolarado"
-
-    elif codigo in [1, 2, 3]:
-        return "Nublado"
-
-    elif codigo in [45, 48]:
-        return "Neblina"
-
-    elif codigo in [51, 53, 55, 56, 57]:
-        return "Garoa"
-
-    elif codigo in [61, 63, 65, 66, 67]:
-        return "Chuvoso"
-
-    elif codigo in [71, 73, 75, 77]:
-        return "Nevando"
-
-    elif codigo in [80, 81, 82]:
-        return "Pancadas de chuva"
-
-    elif codigo in [95, 96, 99]:
-        return "Tempestade"
-
-    else:
-        return "Condição desconhecida"
-
-
-def gerar_mensagem(clima, temperatura):
-
-    mensagens = {
-        "Ensolarado": [
-            "O sol resolveu aparecer! Que tal levar seu livro favorito para uma leitura ao ar livre?",
-            "Hoje é dia de romance, céu azul e uma bebida gelada. Aproveite cada página!",
-            "O clima está perfeito para um piquenique literário. Só falta escolher a história!",
-            "Um dia bonito merece uma história inesquecível. Prepare seu livro e aproveite!",
-            "O sol está brilhando e o mundo está cheio de possibilidades. Que tal começar uma nova aventura?"
-        ],
-
-        "Nublado": [
-            "O céu está mais quietinho hoje. Talvez seja o momento perfeito para começar aquela fantasia que espera na sua estante.",
-            "Entre nuvens e páginas, você pode encontrar um universo inteiro. Boa leitura!",
-            "Hoje combina com mistérios, romances e uma boa dose de imaginação.",
-            "Nem todo dia precisa de sol para ser especial. Às vezes, tudo o que precisamos é de um bom livro."
-        ],
-
-        "Neblina": [
-            "A neblina chegou para deixar o cenário misterioso. Que tal um livro cheio de segredos?",
-            "Hoje até o horizonte parece esconder uma história. Escolha uma fantasia e descubra novos mundos!",
-            "Um clima misterioso pede uma leitura à altura. Talvez um suspense seja a escolha perfeita."
-        ],
-
-        "Garoa": [
-            "Uma garoa para acompanhar e um livro para devorar. Parece um ótimo plano!",
-            "O céu está contando histórias em pequenas gotas. Que tal acompanhar com algumas páginas?",
-            "Prepare uma bebida quentinha e aproveite esse clima de leitura."
-        ],
-
-        "Chuvoso": [
-            "Hoje está chovendo! Faça uma pipoca, pegue a coberta e separe aquele livro que promete fazer você chorar.",
-            "A chuva está fazendo sua trilha sonora. Agora só falta um romance para completar o momento.",
-            "Cancele os planos imaginários e marque um encontro com sua estante!",
-            "Lá fora está chovendo, mas dentro de um livro o mundo pode ser ensolarado.",
-            "Hoje é dia de ficar confortável e esquecer a passagem do tempo entre capítulos."
-        ],
-
-        "Pancadas de chuva": [
-            "O céu está indeciso entre sol e chuva. Melhor deixar um livro por perto para qualquer ocasião!",
-            "Uma hora chove, outra hora abre o sol. Sua próxima aventura literária não depende da previsão!",
-            "Não esqueça o guarda-chuva e aproveite os intervalos para ler mais um capítulo."
-        ],
-
-        "Tempestade": [
-            "O céu está fazendo seu próprio espetáculo! Que tal um suspense para combinar com o clima?",
-            "Hoje a trilha sonora vem dos trovões. Escolha um mistério e deixe a imaginação trabalhar!",
-            "Lá fora a tempestade faz barulho. Aqui dentro, uma boa história pode ser seu refúgio."
-        ],
-
-        "Nevando": [
-            "O cenário parece saído de um conto de fadas. Que tal uma fantasia para acompanhar?",
-            "Um clima de inverno pede histórias mágicas, bebidas quentes e páginas intermináveis!"
-        ]
-    }
-
-    if temperatura >= 30:
-        mensagem_extra = " E não esqueça de se hidratar nesse calor!"
-    elif temperatura <= 15:
-        mensagem_extra = " Aproveite para preparar uma bebida quentinha!"
-    else:
-        mensagem_extra = ""
-
-    mensagem = random.choice(
-        mensagens.get(clima, [
-            "Independentemente do clima, sempre existe uma boa história esperando por você!"
-        ])
-    )
-
-    return mensagem + mensagem_extra
-
-
-def recomendar_livro(condicao, titulo_anterior=None):
-
-    recomendacoes = {
-        "Ensolarado": [
-            "Leitura de Verão",
-            "Amor & Gelato",
-            "De Férias Com Você"
-        ],
-
-        "Chuvoso": [
-            "A Hipótese do Amor",
-            "Divinos Rivais",
-            "É Assim que Acaba"
-        ],
-
-        "Garoa": [
-            "A Hipótese do Amor",
-            "Divinos Rivais",
-            "É Assim que Acaba"
-        ],
-
-        "Pancadas de chuva": [
-            "A Hipótese do Amor",
-            "Divinos Rivais",
-            "É Assim que Acaba"
-        ],
-
-        "Nublado": [
-            "A Biblioteca da Meia-Noite",
-            "Era Uma Vez um Coração Partido"
-        ],
-
-        "Tempestade": [
-            "Verity",
-            "A Paciente Silenciosa",
-            "Nunca Minta"
-        ],
-
-        "Neblina": [
-            "Caraval",
-            "Trono de Vidro",
-            "A Empregada"
-        ],
-
-        "Nevando": [
-            "Corte de Gelo e Estrelas",
-            "A Razão do Amor",
-            "Teto Para Dois"
-        ]
-    }
-
-    titulos = recomendacoes.get(condicao, [])
-
-    opcoes = [
-        livro for livro in catalogo
-        if livro.titulo in titulos
-        and livro.titulo != titulo_anterior
-    ]
-
-    if not opcoes:
-        opcoes = [
-            livro for livro in catalogo
-            if livro.titulo in titulos
-        ]
-
-    if opcoes:
-        return random.choice(opcoes)
-
-    return None
-
-
-@app.route("/consultar_clima", methods=["POST"])
-def rota_consultar_clima():
-
-    dados = request.get_json(silent=True) or {}
-
-    latitude = dados.get("latitude")
-    longitude = dados.get("longitude")
-
-    if latitude is None or longitude is None:
-        return {"erro": "Localização não informada."}, 400
-
-    try:
-        latitude = float(latitude)
-        longitude = float(longitude)
-
-        if not (-90 <= latitude <= 90):
-            raise ValueError()
-
-        if not (-180 <= longitude <= 180):
-            raise ValueError()
-
-    except (ValueError, TypeError):
-        return {"erro": "Coordenadas inválidas."}, 400
-
-    clima = consultar_clima(latitude, longitude)
-
-    if clima is None:
-        return {"erro": "Não foi possível consultar o clima."}, 500
-
-    cidade = consultar_cidade(latitude, longitude)
-
-    condicao = identificar_clima(clima["codigo_clima"])
-
-    mensagem = gerar_mensagem(
-        condicao,
-        clima["temperatura"]
-    )
-
-    outra_indicacao = dados.get("outra_indicacao", False)
-
-    titulo_anterior = None
-
-    if outra_indicacao:
-        titulo_anterior = session.get("ultimo_livro_clima")
-
-    livro = recomendar_livro(
-        condicao,
-        titulo_anterior
-    )
-
-    if livro:
-        session["ultimo_livro_clima"] = livro.titulo
-
-        dados_livro = {
-            "titulo": livro.titulo,
-            "autor": livro.autor,
-            "genero": livro.genero,
-            "preco": livro.preco,
-            "imagem": livro.imagem
-        }
-
-    else:
-        dados_livro = None
-
-    return {
-        "cidade": cidade,
-        "temperatura": clima["temperatura"],
-        "sensacao_termica": clima["sensacao_termica"],
-        "condicao": condicao,
-        "mensagem": mensagem,
-        "livro": dados_livro
-    }
 
 def enviar_ebook(email, titulo, arquivo_pdf):
 
@@ -398,47 +65,6 @@ class Usuario(db.Model, UserMixin):
     carrinho_json = db.Column(db.PickleType, default=list)
 
     is_admin = db.Column(db.Boolean, default=False)
-
-
-class MinhaEstante(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-
-    usuario_id = db.Column(
-        db.Integer,
-        nullable=False
-    )
-
-    livro_titulo = db.Column(
-        db.String(200),
-        nullable=False
-    )
-
-    status = db.Column(
-        db.String(30),
-        nullable=False,
-        default="Quero ler"
-    )
-
-    pagina_atual = db.Column(
-        db.Integer,
-        default=0,
-        nullable=False
-    )
-
-    total_paginas = db.Column(
-        db.Integer,
-        default=0,
-        nullable=False
-    )
-
-    __table_args__ = (
-        db.UniqueConstraint(
-            "usuario_id",
-            "livro_titulo",
-            name="livro_unico_por_usuario"
-        ),
-    )
-
 
 class LivroDB(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -628,30 +254,6 @@ def conquistas():
         desbloqueadas=desbloqueadas
     )
 
-
-@app.route("/atualizar_perfil", methods=["POST"])
-def atualizar_perfil():
-    if "email" not in session:
-        return redirect("/login")
-
-    usuario = Usuario.query.filter_by(
-        email=session["email"]
-    ).first()
-
-    if not usuario:
-        session.clear()
-        return redirect("/login")
-
-    novo_nome = request.form.get("nome", "").strip()
-
-    if novo_nome:
-        usuario.nome = novo_nome
-
-    db.session.commit()
-
-    return redirect(url_for("conta"))
-
-
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -811,37 +413,13 @@ def admin():
 
 resenhas_livros = {
     "A Hipotese do Amor":
-        "O casamento perfeito entre o profundamente inteligente e o deliciosamente divertido. – CHRISTINA LAUREN , autora de Imperfeitos."
-        "Quando um namoro de mentira entre cientistas encontra a irresistível força da atração, todas as teorias cuidadosamente calculadas sobre o amor são postas à prova."
-        "hi·pó·te·se (substantivo)"
-        "Uma suposição ou explicação possível construída com base em evidências limitadas como um ponto de partida para mais investigações."
-        "Exemplo: “Com base nas informações disponíveis e nos dados coletados até agora, minha hipótese é: quanto mais longe eu me mantiver do amor, melhor eu vou ficar.",
+        "Uma comédia romântica divertida sobre dois pesquisadores que acabam envolvidos em um relacionamento de mentira que começa a ficar mais complicado do que esperavam.",
 
     "Amor, Teoricamente":
-        "Dois físicos rivais colidem em meio a um turbilhão de disputas acadêmicas e caóticos namoros de mentira nesta nova comédia romântica da autora de A hipótese do amor ."
-
-        "Ali Hazelwood é uma verdadeira potência dos romances. – Christina Lauren , autora de Imperfeitos"
-
-        "Elsie Hannaway é uma física teórica que passou anos de sua vida moldando diferentes versões de si mesma. Em alguns dias, ela trabalha como professora adjunta, na esperança de conseguir um emprego melhor. Em outros, compensa seu ridículo salário oferecendo serviços de namorada de mentira, aproveitando sua habilidade de se adaptar exatamente ao que os outros querem dela."
-
-        "Apesar das dificuldades, ela consegue equilibrar bem seu cuidadoso “Elsie-verso”... até que ele começa a desabar. E o culpado é Jack Smith, o irritante e atraente irmão mais velho de seu cliente favorito, que acaba se revelando um importante físico experimental e um possível obstáculo para o emprego dos sonhos de Elsie."
-
-        "Ela está pronta para uma guerra declarada de sabotagens acadêmicas, mas não está nem um pouco preparada para aqueles olhares demorados e penetrantes. E logo ela percebe que não precisa fingir ser outra pessoa quando está com Jack."
-
-        "Será que ser atraída pela órbita de um cientista vai enfim fazê-la colocar em prática suas mais secretas teorias sobre o amor?",
+        "Uma história de romance e descobertas que acompanha uma protagonista dividida entre diferentes lados da vida acadêmica e um relacionamento que não sai exatamente como planejado.",
 
     "Assistente do Vilão":
-        "PROCURA-SE ASSISTENTE: Vilão notório do alto escalão busca assistente leal e equilibrado para funções de escritório não especificadas, apoio à equipe para caos e terror aleatórios e outras Coisas Sombrias em Geral. Discrição é essencial. Excelentes benefícios."
-
-        "Com uma família para sustentar, Evie Sage precisa desesperadamente de um trabalho. Então, quando um esbarrão acidental com o Vilão mais famoso de Rennedawn resulta em uma oferta de emprego, ela aceita sem pensar duas vezes."
-
-        "Alegre, fofa e divertida, Evie sabe que esse cargo não é bem o seu perfil, mas sabe também que nenhum trabalho é perfeito. O que ela jamais esperaria era desenvolver uma queda por seu chefe aterrorizante, temperamental e inegavelmente gato."
-
-        "Quando finalmente se acostuma com as diversas cabeças decepadas penduradas no teto e com o barulho estranho de globos oculares errantes sendo esmagados sob seus pés, Evie começa a suspeitar de que algo estranho pode estar acontecendo no reino: alguém quer acabar com o Vilão e com todo o seu império nefasto."
-
-        "Agora, além de se esforçar para não babar pelo seu chefe, ela também precisa descobrir quem está tentando sabotar seu trabalho e fazer de tudo para impedi-lo. Afinal, não é fácil encontrar um bom emprego."
-
-        "Assistente do Vilão é o início de uma série de fantasia romântica autêntica e cheia de humor, que mistura contos de fadas e ambiente corporativo. Ideal para os fãs de Shrek , Enrolados , Wandinha , Nimona e, claro, para todos que acreditam que príncipes são bons, mas vilões são melhores.",
+        "Uma fantasia romântica cheia de humor, situações inesperadas e personagens que descobrem que trabalhar para um vilão pode ser muito mais complicado do que parece.",
 
     "Caraval":
         "Uma fantasia envolvente em que um jogo misterioso transforma a realidade em um grande espetáculo. Entre segredos, ilusões e desafios, nada é exatamente o que parece.",
@@ -1219,7 +797,6 @@ def quiz():
 
     return redirect("/resultado_quiz")
 
-
 @app.route("/adicionar_livro", methods=["POST"])
 def adicionar_livro():
 
@@ -1358,10 +935,11 @@ Digite esse código para finalizar o cadastro.
 
 @app.route("/verificar", methods=["GET", "POST"])
 def verificar():
-
     if request.method == "POST":
         codigo_digitado = request.form["codigo"]
         codigo_session = session.get("codigo")
+        print("DIGITADO:", codigo_digitado)
+        print("SESSION:", codigo_session)
 
         if not codigo_session:
             return "Sessão expirada, volte ao cadastro"
@@ -1386,7 +964,6 @@ def verificar():
         db.session.add(usuario)
         db.session.commit()
 
-        session.clear()
         session["email"] = usuario.email
 
         return redirect("/catalogo")
@@ -1428,111 +1005,6 @@ def catalogo_livros():
         "catalogo.html",
         livros=livros
     )
-
-@app.route("/estante", methods=["GET", "POST"])
-def estante():
-    if "email" not in session:
-        return redirect("/login")
-
-    usuario = Usuario.query.filter_by(
-        email=session["email"]
-    ).first()
-
-    if not usuario:
-        return redirect("/login")
-
-    if request.method == "POST":
-        acao = request.form.get("acao")
-
-        if acao == "adicionar":
-            titulo = request.form.get("livro_titulo", "").strip()
-            status = request.form.get("status", "Quero ler")
-
-            if status not in ["Quero ler", "Estou lendo", "Já li"]:
-                return "Status inválido", 400
-
-            livro = LivroDB.query.filter_by(titulo=titulo).first()
-
-            if not livro:
-                return "Livro não encontrado", 404
-
-            existente = MinhaEstante.query.filter_by(
-                usuario_id=usuario.id,
-                livro_titulo=titulo
-            ).first()
-
-            if not existente:
-                item = MinhaEstante(
-                    usuario_id=usuario.id,
-                    livro_titulo=titulo,
-                    status=status
-                )
-
-                db.session.add(item)
-                db.session.commit()
-
-        elif acao == "atualizar":
-            item_id = request.form.get("item_id", type=int)
-
-            item = MinhaEstante.query.filter_by(
-                id=item_id,
-                usuario_id=usuario.id
-            ).first()
-
-            if not item:
-                return "Livro não encontrado na sua estante", 404
-
-            status = request.form.get("status")
-            pagina_atual = request.form.get(
-                "pagina_atual", 0, type=int
-            )
-            total_paginas = request.form.get(
-                "total_paginas", 0, type=int
-            )
-
-            if status not in ["Quero ler", "Estou lendo", "Já li"]:
-                return "Status inválido", 400
-
-            if pagina_atual < 0 or total_paginas < 0:
-                return "As páginas não podem ser negativas", 400
-
-            if total_paginas > 0 and pagina_atual > total_paginas:
-                return "A página atual não pode superar o total", 400
-
-            item.status = status
-            item.pagina_atual = pagina_atual
-            item.total_paginas = total_paginas
-            db.session.commit()
-
-        elif acao == "remover":
-            item_id = request.form.get("item_id", type=int)
-
-            item = MinhaEstante.query.filter_by(
-                id=item_id,
-                usuario_id=usuario.id
-            ).first()
-
-            if item:
-                db.session.delete(item)
-                db.session.commit()
-
-        return redirect("/estante")
-
-    itens = MinhaEstante.query.filter_by(
-        usuario_id=usuario.id
-    ).all()
-
-    livros = {
-        livro.titulo: livro
-        for livro in LivroDB.query.all()
-    }
-
-    return render_template(
-        "estante.html",
-        itens=itens,
-        livros=livros
-    )
-
 
 @app.route("/favoritar/<titulo>")
 def favoritar(titulo):

@@ -1,4 +1,3 @@
-
 {% extends "layout.html" %}
 
 {% block titulo %}
@@ -7,125 +6,15 @@ Catálogo | Ink & Dreams
 
 {% block conteudo %}
 
-<style>
-/* CLIMA LITERÁRIO */
-
-.campo-cidade {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.campo-cidade input {
-    flex: 1 1 220px;
-    min-width: 0;
-    padding: 13px 15px;
-    border: 1px solid rgba(201, 164, 92, .65);
-    border-radius: 7px;
-    background: #f5efe3;
-    color: #351119;
-    font: inherit;
-    outline: none;
-}
-
-.campo-cidade input:focus {
-    border-color: #c9a45c;
-    box-shadow: 0 0 0 3px rgba(201, 164, 92, .2);
-}
-
-#erro-clima {
-    margin-top: 12px;
-    color: #ffe0d8;
-    font-size: 14px;
-}
-
-#resultado-clima {
-    position: relative;
-    z-index: 1;
-    margin-top: 32px;
-    padding-top: 25px;
-    border-top: 1px solid rgba(201, 164, 92, .4);
-}
-
-.clima-livro {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-    max-width: 570px;
-    margin-top: 25px;
-    padding: 22px;
-    border: 1px solid rgba(201, 164, 92, .35);
-    border-radius: 12px;
-    background: rgba(245, 239, 227, .09);
-}
-
-.clima-livro img {
-    width: 125px;
-    max-height: 185px;
-    object-fit: contain;
-    border-radius: 5px;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
-}
-
-.clima-livro h3 {
-    margin: 0 0 10px;
-    color: #f5efe3;
-    font-family: "Playfair Display", serif;
-    font-size: 21px;
-}
-
-.clima-livro p {
-    margin: 5px 0;
-    font-size: 13px;
-}
-
-.clima-livro .btn-ver-livro {
-    display: inline-block;
-    margin-top: 12px;
-    color: #e4c78e;
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: underline;
-}
-
-@media (max-width: 600px) {
-    .campo-cidade {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .campo-cidade input,
-    .campo-cidade button {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .clima-livro {
-        align-items: flex-start;
-        gap: 15px;
-        padding: 15px;
-    }
-
-    .clima-livro img {
-        width: 95px;
-    }
-
-    .clima-livro h3 {
-        font-size: 17px;
-    }
-}
-</style>
-
-
 <section class="catalogo-page">
 
     <!-- CABEÇALHO -->
 
     <div class="catalogo-header">
 
-        <span class="catalogo-label">INK & DREAMS</span>
+        <span class="catalogo-label">
+            INK & DREAMS
+        </span>
 
         <h1>Catálogo de Livros</h1>
 
@@ -172,83 +61,12 @@ Catálogo | Ink & Dreams
                 combinam com os seus gostos literários.
             </p>
 
-            <a href="{{ url_for('quiz') }}" class="botao-quiz">
+            <a
+                href="{{ url_for('quiz') }}"
+                class="botao-quiz"
+            >
                 Fazer o quiz
             </a>
-
-        </div>
-
-    </section>
-
-
-    <!-- CLIMA LITERÁRIO -->
-
-    <section class="clima-literario">
-
-        <div class="clima-literario-conteudo">
-
-            <span class="clima-label">CLIMA LITERÁRIO</span>
-
-            <h2>O que o céu reserva para sua leitura?</h2>
-
-            <p>
-                Digite sua cidade e descubra qual história
-                combina com o clima de hoje.
-            </p>
-
-            <div class="campo-cidade">
-
-                <input
-                    type="text"
-                    id="cidade-pesquisa"
-                    placeholder="Ex.: Campos do Jordão"
-                    autocomplete="off"
-                    maxlength="100"
-                    aria-label="Digite o nome da sua cidade"
-                >
-
-                <button
-                    type="button"
-                    id="btn-descobrir-clima"
-                    class="botao-clima"
-                >
-                    Descobrir meu clima
-                </button>
-
-            </div>
-
-            <p
-                id="erro-clima"
-                role="alert"
-                style="display: none;"
-            ></p>
-
-        </div>
-
-
-        <!-- RESULTADO -->
-
-        <div id="resultado-clima" style="display: none;">
-
-            <h3 id="cidade-clima"></h3>
-
-            <p id="temperatura-clima"></p>
-
-            <p id="sensacao-clima"></p>
-
-            <p id="condicao-clima"></p>
-
-            <p id="mensagem-clima"></p>
-
-            <div id="indicacao-livro"></div>
-
-            <button
-                type="button"
-                id="btn-outra-indicacao"
-                class="botao-clima"
-            >
-                Quero outra indicação
-            </button>
 
         </div>
 
@@ -260,25 +78,19 @@ Catálogo | Ink & Dreams
     <div class="catalogo-topo">
 
         <div>
-
             <h2>Todos os livros</h2>
-
             <p>
                 {{ livros|length }}
-
                 {% if livros|length == 1 %}
                     livro disponível
                 {% else %}
                     livros disponíveis
                 {% endif %}
             </p>
-
         </div>
 
     </div>
 
-
-    <!-- LISTAGEM DOS LIVROS -->
 
     <div class="livros">
 
@@ -311,17 +123,22 @@ Catálogo | Ink & Dreams
                     class="link-titulo"
                 >
 
-                    <h3>{{ livro.titulo }}</h3>
+                    <h3>
+                        {{ livro.titulo }}
+                    </h3>
 
                 </a>
+
 
                 <p class="autor">
                     {{ livro.autor }}
                 </p>
 
+
                 <p class="preco">
                     R$ {{ "%.2f"|format(livro.preco)|replace(".", ",") }}
                 </p>
+
 
                 <a
                     href="{{ url_for('pagina_livro', titulo=livro.titulo) }}"
@@ -329,6 +146,7 @@ Catálogo | Ink & Dreams
                 >
                     Ver detalhes
                 </a>
+
 
                 <a
                     class="fav"
@@ -346,385 +164,5 @@ Catálogo | Ink & Dreams
     </div>
 
 </section>
-
-
-<!-- JAVASCRIPT DO CLIMA LITERÁRIO -->
-
-<script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const campoCidade = document.getElementById("cidade-pesquisa");
-
-    const botaoClima = document.getElementById("btn-descobrir-clima");
-
-    const botaoOutraIndicacao = document.getElementById("btn-outra-indicacao");
-
-    const resultadoClima = document.getElementById("resultado-clima");
-
-    const erroClima = document.getElementById("erro-clima");
-
-    const cidadeClima = document.getElementById("cidade-clima");
-
-    const temperaturaClima = document.getElementById("temperatura-clima");
-
-    const sensacaoClima = document.getElementById("sensacao-clima");
-
-    const condicaoClima = document.getElementById("condicao-clima");
-
-    const mensagemClima = document.getElementById("mensagem-clima");
-
-    const areaLivro = document.getElementById("indicacao-livro");
-
-
-    let latitudeAtual = null;
-
-    let longitudeAtual = null;
-
-
-    // MOSTRAR ERRO
-
-    function mostrarErro(mensagem) {
-
-        erroClima.textContent = mensagem;
-
-        erroClima.style.display = "block";
-
-    }
-
-
-    // LIMPAR ERRO
-
-    function limparErro() {
-
-        erroClima.textContent = "";
-
-        erroClima.style.display = "none";
-
-    }
-
-
-    // MOSTRAR RESULTADO DO CLIMA
-
-    function mostrarClima(dados) {
-
-        resultadoClima.style.display = "block";
-
-        cidadeClima.textContent = dados.cidade
-            ? "Seu clima em " + dados.cidade
-            : "Seu clima de hoje";
-
-        temperaturaClima.textContent =
-            "Temperatura: " + dados.temperatura + "°C";
-
-        sensacaoClima.textContent =
-            "Sensação térmica: " + dados.sensacao_termica + "°C";
-
-        condicaoClima.textContent =
-            "Condição: " + dados.condicao;
-
-        mensagemClima.textContent = dados.mensagem;
-
-
-        // LIMPAR LIVRO ANTERIOR
-
-        areaLivro.innerHTML = "";
-
-
-        // MOSTRAR LIVRO RECOMENDADO
-
-        if (dados.livro) {
-
-            const livro = dados.livro;
-
-            const container = document.createElement("div");
-
-            container.className = "clima-livro";
-
-
-            const imagem = document.createElement("img");
-
-            imagem.src = "/static/imagens/" + livro.imagem;
-
-            imagem.alt = "Capa de " + livro.titulo;
-
-
-            const informacoes = document.createElement("div");
-
-
-            const titulo = document.createElement("h3");
-
-            titulo.textContent = livro.titulo;
-
-
-            const autor = document.createElement("p");
-
-            autor.textContent = "Autor(a): " + livro.autor;
-
-
-            const genero = document.createElement("p");
-
-            genero.textContent = "Gênero: " + livro.genero;
-
-
-            const preco = document.createElement("p");
-
-            preco.textContent =
-                "Preço: R$ " +
-                Number(livro.preco).toFixed(2).replace(".", ",");
-
-
-            const link = document.createElement("a");
-
-            link.href = "/livro/" + encodeURIComponent(livro.titulo);
-
-            link.textContent = "Conhecer este livro";
-
-            link.className = "btn-ver-livro";
-
-
-            informacoes.appendChild(titulo);
-
-            informacoes.appendChild(autor);
-
-            informacoes.appendChild(genero);
-
-            informacoes.appendChild(preco);
-
-            informacoes.appendChild(link);
-
-
-            container.appendChild(imagem);
-
-            container.appendChild(informacoes);
-
-            areaLivro.appendChild(container);
-
-        } else {
-
-            areaLivro.textContent =
-                "Não encontramos uma indicação para este clima.";
-
-        }
-
-    }
-
-
-    // CONSULTAR O CLIMA NO FLASK
-
-    async function consultarClima(outraIndicacao = false) {
-
-        if (latitudeAtual === null || longitudeAtual === null) {
-
-            mostrarErro("Primeiro, pesquise uma cidade.");
-
-            return;
-
-        }
-
-
-        botaoClima.disabled = true;
-
-        botaoOutraIndicacao.disabled = true;
-
-        if (outraIndicacao) {
-
-            botaoOutraIndicacao.textContent = "Buscando outro livro...";
-
-        } else {
-
-            botaoClima.textContent = "Consultando clima...";
-
-        }
-
-
-        try {
-
-            const resposta = await fetch("/consultar_clima", {
-
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-
-                    latitude: latitudeAtual,
-
-                    longitude: longitudeAtual,
-
-                    outra_indicacao: outraIndicacao
-
-                })
-
-            });
-
-
-            const dados = await resposta.json();
-
-
-            if (!resposta.ok) {
-
-                throw new Error(
-                    dados.erro || "Não foi possível consultar o clima."
-                );
-
-            }
-
-
-            mostrarClima(dados);
-
-            limparErro();
-
-
-        } catch (erro) {
-
-            mostrarErro(erro.message);
-
-
-        } finally {
-
-            botaoClima.disabled = false;
-
-            botaoOutraIndicacao.disabled = false;
-
-            botaoClima.textContent = "Descobrir meu clima";
-
-            botaoOutraIndicacao.textContent = "Quero outra indicação";
-
-        }
-
-    }
-
-
-    // PESQUISAR CIDADE PELO NOME
-
-    async function buscarCidade() {
-
-        const nomeCidade = campoCidade.value.trim();
-
-        limparErro();
-
-
-        if (!nomeCidade) {
-
-            mostrarErro("Digite o nome de uma cidade.");
-
-            campoCidade.focus();
-
-            return;
-
-        }
-
-
-        botaoClima.disabled = true;
-
-        botaoClima.textContent = "Pesquisando cidade...";
-
-
-        try {
-
-            const url = new URL(
-                "https://geocoding-api.open-meteo.com/v1/search"
-            );
-
-
-            url.search = new URLSearchParams({
-
-                name: nomeCidade,
-
-                count: "1",
-
-                language: "pt",
-
-                format: "json"
-
-            }).toString();
-
-
-            const resposta = await fetch(url);
-
-
-            if (!resposta.ok) {
-
-                throw new Error(
-                    "Não foi possível pesquisar a cidade."
-                );
-
-            }
-
-
-            const dados = await resposta.json();
-
-
-            if (!dados.results || dados.results.length === 0) {
-
-                throw new Error(
-                    "Cidade não encontrada. Confira o nome e tente novamente."
-                );
-
-            }
-
-
-            const local = dados.results[0];
-
-
-            // GUARDAR AS COORDENADAS DA CIDADE
-
-            latitudeAtual = local.latitude;
-
-            longitudeAtual = local.longitude;
-
-
-            // CONSULTAR O CLIMA
-
-            await consultarClima(false);
-
-
-        } catch (erro) {
-
-            mostrarErro(erro.message);
-
-            botaoClima.disabled = false;
-
-            botaoClima.textContent = "Descobrir meu clima";
-
-        }
-
-    }
-
-
-    // CLIQUE NO BOTÃO DE PESQUISA
-
-    botaoClima.addEventListener("click", buscarCidade);
-
-
-    // PESQUISAR TAMBÉM COM ENTER
-
-    campoCidade.addEventListener("keydown", function (evento) {
-
-        if (evento.key === "Enter") {
-
-            evento.preventDefault();
-
-            buscarCidade();
-
-        }
-
-    });
-
-
-    // OUTRA INDICAÇÃO DE LIVRO
-
-    botaoOutraIndicacao.addEventListener("click", function () {
-
-        consultarClima(true);
-
-    });
-
-});
-
-</script>
 
 {% endblock %}
