@@ -5065,3 +5065,539 @@ color: #ffffff !important;
     max-width: 750px !important;
     margin: 30px auto 0 !important;
 }
+
+
+/* Menu de navegação mais compacto */
+.navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.navbar nav a {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+
+/* =====================================
+   CLIMA LITERÁRIO | INK & DREAMS
+===================================== */
+
+.clima-literario {
+    position: relative;
+    overflow: hidden;
+    margin: 45px 0;
+    padding: 42px;
+    border: 1px solid rgba(201, 164, 92, 0.35);
+    border-radius: 18px;
+    background: linear-gradient(
+        125deg,
+        #4a1822 0%,
+        #632632 55%,
+        #351119 100%
+    );
+    color: #f5efe3;
+    box-shadow: 0 12px 30px rgba(40, 15, 20, 0.12);
+}
+
+.clima-literario::after {
+    content: "✦";
+    position: absolute;
+    right: 45px;
+    top: 20px;
+    color: rgba(201, 164, 92, 0.35);
+    font-size: 100px;
+    pointer-events: none;
+}
+
+.clima-literario-conteudo {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+}
+
+.clima-label {
+    display: inline-block;
+    margin-bottom: 13px;
+    color: #d9b978;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.clima-literario h2 {
+    margin: 0 0 13px;
+    color: #fff8ec;
+    font-family: "Playfair Display", serif;
+    font-size: clamp(25px, 4vw, 36px);
+    line-height: 1.25;
+}
+
+.clima-literario p {
+    color: #e9dcd2;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.botao-clima {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    margin-top: 15px;
+    padding: 13px 23px;
+    border: 1px solid #c9a45c;
+    border-radius: 7px;
+    background: #c9a45c;
+    color: #351119;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.botao-clima:hover {
+    background: #f5efe3;
+    border-color: #f5efe3;
+    transform: translateY(-2px);
+}
+
+.botao-clima:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
+
+/* RESULTADO DO CLIMA */
+
+#resultado-clima {
+    position: relative;
+    z-index: 1;
+    margin-top: 32px;
+    padding-top: 25px;
+    border-top: 1px solid rgba(201, 164, 92, 0.4);
+}
+
+#resultado-clima h3 {
+    color: #e4c78e;
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+}
+
+#resultado-clima p {
+    margin: 8px 0;
+}
+
+/* LIVRO RECOMENDADO */
+
+.clima-livro {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    max-width: 570px;
+    margin-top: 25px;
+    padding: 22px;
+    border: 1px solid rgba(201, 164, 92, 0.35);
+    border-radius: 12px;
+    background: rgba(245, 239, 227, 0.09);
+}
+
+.clima-livro img {
+    width: 125px !important;
+    max-height: 185px;
+    object-fit: contain;
+    border-radius: 5px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+}
+
+.clima-livro h3 {
+    margin: 0 0 10px;
+    color: #f5efe3 !important;
+    font-family: "Playfair Display", serif;
+    font-size: 21px !important;
+}
+
+.clima-livro p {
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+.clima-livro .btn-ver-livro {
+    display: inline-block;
+    margin-top: 12px;
+    color: #e4c78e;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .clima-literario {
+        padding: 27px 21px;
+        margin: 30px 0;
+    }
+
+    .clima-literario::after {
+        right: 15px;
+        font-size: 65px;
+    }
+
+    .clima-literario h2 {
+        font-size: 25px;
+    }
+
+    .clima-livro {
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px;
+    }
+
+    .clima-livro img {
+        width: 95px !important;
+    }
+
+    .clima-livro h3 {
+        font-size: 17px !important;
+    }
+}
+
+/* =========================================
+   CADASTRO | INK & DREAMS
+========================================= */
+
+.cadastro-page {
+    min-height: 85vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 55px 20px;
+    background: #f5efe3;
+}
+
+.cadastro-card {
+    width: 100%;
+    max-width: 1000px;
+    min-height: 620px;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    overflow: hidden;
+    background: #fffdf9;
+    border: 1px solid #e8dfd2;
+    border-radius: 15px;
+    box-shadow: 0 20px 60px rgba(45, 20, 24, 0.12);
+}
+
+/* LATERAL VINHO */
+
+.cadastro-lateral {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 45px;
+    overflow: hidden;
+    background: linear-gradient(
+        145deg,
+        #632632,
+        #4a1822 60%,
+        #321017
+    );
+    color: #f5efe3;
+}
+
+.cadastro-lateral::after {
+    content: "✦";
+    position: absolute;
+    right: 20px;
+    bottom: 65px;
+    color: rgba(201, 164, 92, 0.17);
+    font-size: 190px;
+    pointer-events: none;
+}
+
+.cadastro-marca {
+    color: #d7b775;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+
+.cadastro-frase {
+    position: relative;
+    z-index: 1;
+    max-width: 340px;
+}
+
+.cadastro-estrela {
+    color: #d7b775;
+    font-size: 30px;
+}
+
+.cadastro-frase h2 {
+    margin: 18px 0;
+    color: #fff8ed;
+    font-family: "Playfair Display", serif;
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.cadastro-frase p {
+    color: #e5d6c9;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.cadastro-assinatura {
+    color: #d7b775;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+/* FORMULÁRIO */
+
+.cadastro-formulario {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 55px 60px;
+}
+
+.cadastro-label {
+    color: #a17b42;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.cadastro-topo h1 {
+    margin: 13px 0 8px;
+    color: #4a1822;
+    font-family: "Playfair Display", serif;
+    font-size: 34px;
+    font-weight: 600;
+}
+
+.cadastro-topo p {
+    margin-bottom: 28px;
+    color: #83756d;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* CAMPOS */
+
+.cadastro-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.cadastro-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.cadastro-campo label {
+    color: #4a1822;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cadastro-campo input {
+    width: 100%;
+    height: 47px;
+    padding: 0 14px;
+    border: 1px solid #e2d8cb;
+    border-radius: 6px;
+    outline: none;
+    background: #fffdf9;
+    color: #39252a;
+    font-size: 13px;
+    transition: 0.2s ease;
+    box-sizing: border-box;
+}
+
+.cadastro-campo input:focus {
+    border-color: #a17b42;
+    box-shadow: 0 0 0 3px rgba(201, 164, 92, 0.12);
+}
+
+.cadastro-campo input::placeholder {
+    color: #b3a69b;
+}
+
+/* SENHA */
+
+.cadastro-senha {
+    position: relative;
+}
+
+.cadastro-senha input {
+    padding-right: 48px;
+}
+
+.cadastro-mostrar-senha {
+    position: absolute;
+    top: 50%;
+    right: 13px;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #80505a;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.cadastro-forca {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cadastro-forca-barra {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #eee6dc;
+}
+
+.cadastro-forca-barra span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 10px;
+    background: #a17b42;
+    transition: width 0.3s ease;
+}
+
+.cadastro-forca small {
+    color: #988a80;
+    font-size: 10px;
+}
+
+/* BOTÃO */
+
+.cadastro-botao {
+    width: 100%;
+    min-height: 49px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 6px;
+    background: #4a1822;
+    color: #fff8ed;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.cadastro-botao:hover {
+    background: #682b37;
+    transform: translateY(-2px);
+}
+
+.cadastro-botao:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+}
+
+/* LOGIN */
+
+.cadastro-login {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.cadastro-login p {
+    color: #83756d;
+    font-size: 12px;
+}
+
+.cadastro-login a {
+    color: #7a3945;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cadastro-login a:hover {
+    text-decoration: underline;
+}
+
+.cadastro-rodape {
+    margin-top: 35px;
+    color: #b0a297;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-align: center;
+}
+
+/* ALERTAS */
+
+.cadastro-alertas {
+    margin-bottom: 20px;
+}
+
+.cadastro-alerta {
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.cadastro-alerta--success {
+    background: #e8f0e6;
+    color: #36533b;
+}
+
+.cadastro-alerta--danger,
+.cadastro-alerta--error {
+    background: #f7e7e5;
+    color: #873c38;
+}
+
+.cadastro-alerta--warning {
+    background: #f6efdf;
+    color: #765a27;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 760px) {
+
+    .cadastro-page {
+        padding: 25px 14px;
+    }
+
+    .cadastro-card {
+        max-width: 470px;
+        grid-template-columns: 1fr;
+    }
+
+    .cadastro-lateral {
+        min-height: 190px;
+        padding: 25px;
+    }
+
+    .cadastro-frase {
+        margin-top: 30px;
+    }
+
+    .cadastro-frase h2 {
+        font-size: 25px;
+    }
+
+    .cadastro-assinatura {
+        margin-top: 25px;
+    }
+
+    .cadastro-formulario {
+        padding: 35px 25px;
+    }
+
+}
