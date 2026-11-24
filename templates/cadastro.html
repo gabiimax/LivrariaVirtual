@@ -1,40 +1,281 @@
+
 {% extends "layout.html" %}
+
+{% block titulo %}
+Criar conta | Ink & Dreams
+{% endblock %}
 
 {% block conteudo %}
 
-<div class="auth-container">
+<section class="cadastro-page">
 
-    <div class="auth-card">
+    <div class="cadastro-card">
 
-        <h1 class="auth-title">Ink & Dreams</h1>
-        <p class="auth-subtitle">Crie sua conta</p>
+        <div class="cadastro-lateral">
 
-        <form method="POST">
-            <input 
-                type="text" 
-                name="nome"
-                placeholder="Digite seu nome"
-                required>
-            <input 
-                type="email" 
-                name="email"
-                placeholder="Digite seu email"
-                required>
-            <input 
-                type="password" 
-                name="senha"
-                placeholder="Crie uma senha"
-                required>
-            <button type="submit">Cadastrar</button>
-        </form>
+            <span class="cadastro-marca">INK & DREAMS</span>
 
-        <p class="auth-link">
-            Já possui uma conta?
-            <a href="/login">Fazer login</a>
-        </p>
+            <div class="cadastro-frase">
+                <span class="cadastro-estrela">✦</span>
+
+                <h2>
+                    Toda história começa com uma primeira página.
+                </h2>
+
+                <p>
+                    E a sua próxima leitura favorita está esperando por você.
+                </p>
+            </div>
+
+            <span class="cadastro-assinatura">
+                UM UNIVERSO DE HISTÓRIAS
+            </span>
+
+        </div>
+
+
+        <div class="cadastro-formulario">
+
+            <div class="cadastro-topo">
+
+                <span class="cadastro-label">SUA JORNADA COMEÇA AQUI</span>
+
+                <h1>Crie sua conta</h1>
+
+                <p>
+                    Faça parte da Ink & Dreams e descubra novas histórias.
+                </p>
+
+            </div>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    <div class="cadastro-alertas" role="alert">
+
+                        {% for category, message in messages %}
+
+                            <div class="cadastro-alerta cadastro-alerta--{{ category }}">
+                                {{ message }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <form
+                method="POST"
+                action="{{ url_for('cadastro') }}"
+                class="cadastro-form"
+                id="register-form"
+            >
+
+                <div class="cadastro-campo">
+
+                    <label for="nome">Nome completo</label>
+
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Como podemos chamar você?"
+                        autocomplete="name"
+                        minlength="2"
+                        maxlength="80"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="cadastro-campo">
+
+                    <label for="email">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="seuemail@exemplo.com"
+                        autocomplete="email"
+                        maxlength="120"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="cadastro-campo">
+
+                    <label for="senha">Senha</label>
+
+                    <div class="cadastro-senha">
+
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Crie uma senha"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="cadastro-mostrar-senha"
+                            id="toggle-password"
+                            aria-label="Mostrar senha"
+                        >
+                            ◉
+                        </button>
+
+                    </div>
+
+                    <div class="cadastro-forca">
+
+                        <div class="cadastro-forca-barra">
+                            <span id="strength-bar"></span>
+                        </div>
+
+                        <small id="strength-label">
+                            A senha precisa ter pelo menos 8 caracteres.
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="cadastro-botao"
+                    id="submit-btn"
+                >
+                    <span id="btn-label">Criar minha conta</span>
+                    <span id="btn-spinner"></span>
+                </button>
+
+            </form>
+
+
+            <div class="cadastro-login">
+
+                <p>
+                    Já possui uma conta?
+                    <a href="{{ url_for('login') }}">Faça login</a>
+                </p>
+
+            </div>
+
+            <div class="cadastro-rodape">
+                INK & DREAMS © 2026
+            </div>
+
+        </div>
 
     </div>
 
-</div>
+</section>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const senha = document.getElementById("senha");
+    const toggle = document.getElementById("toggle-password");
+
+    const barra = document.getElementById("strength-bar");
+    const textoForca = document.getElementById("strength-label");
+
+    const form = document.getElementById("register-form");
+    const botao = document.getElementById("submit-btn");
+
+    // MOSTRAR E OCULTAR SENHA
+
+    toggle.addEventListener("click", function () {
+
+        const escondida = senha.type === "password";
+
+        senha.type = escondida ? "text" : "password";
+
+        toggle.textContent = escondida ? "◎" : "◉";
+
+        toggle.setAttribute(
+            "aria-label",
+            escondida ? "Ocultar senha" : "Mostrar senha"
+        );
+
+    });
+
+
+    // INDICADOR DE FORÇA DA SENHA
+
+    senha.addEventListener("input", function () {
+
+        const valor = senha.value;
+
+        let pontos = 0;
+
+        if (valor.length >= 8) pontos++;
+        if (/[A-Z]/.test(valor)) pontos++;
+        if (/[a-z]/.test(valor)) pontos++;
+        if (/[0-9]/.test(valor)) pontos++;
+        if (/[^A-Za-z0-9]/.test(valor)) pontos++;
+
+        barra.style.width = (pontos * 20) + "%";
+
+        if (valor.length === 0) {
+            textoForca.textContent =
+                "A senha precisa ter pelo menos 8 caracteres.";
+        }
+
+        else if (pontos <= 2) {
+            textoForca.textContent = "Senha fraca";
+        }
+
+        else if (pontos === 3) {
+            textoForca.textContent = "Senha razoável";
+        }
+
+        else if (pontos === 4) {
+            textoForca.textContent = "Senha boa";
+        }
+
+        else {
+            textoForca.textContent = "Senha forte";
+        }
+
+    });
+
+
+    // CARREGAMENTO DO CADASTRO
+
+    form.addEventListener("submit", function (evento) {
+
+        if (!form.checkValidity()) {
+            return;
+        }
+
+        botao.disabled = true;
+
+        botao.classList.add("carregando");
+
+        document.getElementById("btn-label").textContent =
+            "Criando sua conta...";
+
+    });
+
+});
+
+</script>
 
 {% endblock %}

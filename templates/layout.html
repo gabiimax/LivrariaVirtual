@@ -46,36 +46,27 @@
             </a>
 
 
+            
             <nav>
-
                 <a href="/">Início</a>
-
                 <a href="/catalogo">Catálogo</a>
-
                 <a href="/generos">Gêneros</a>
-
                 <a href="/favoritos">Favoritos</a>
-
+                <a href="/estante">Minha Estante</a>
                 <a href="/conquistas">Conquistas</a>
-
                 <a href="/carrinho">Carrinho</a>
-
                 <a href="/conta">Minha Conta</a>
 
-
                 {% if usuario %}
-
                     {% if usuario.is_admin %}
 
                         <a href="/admin" class="admin-link">
                             Admin
                         </a>
-
                     {% endif %}
-
                 {% endif %}
-
             </nav>
+
 
         </div>
 

@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set "VIRTUAL_ENV=C:\Users\cj3038068\Downloads\Projetolivraria-20260811T125505Z-1-001\Projetolivraria\projeto-flask\venv"
+set "VIRTUAL_ENV=C:\Users\cj3038068\Desktop\PWD\Projetolivraria\Projetolivraria\projeto-flask\venv"
 
 if not defined PROMPT set PROMPT=$P$G
 

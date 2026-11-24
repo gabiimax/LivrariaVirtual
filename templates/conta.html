@@ -1,3 +1,4 @@
+
 {% extends "layout.html" %}
 
 {% block titulo %}
@@ -21,21 +22,18 @@ Minha Conta | Ink & Dreams
 
             <div class="perfil-foto">
                 <img
-                    src="{{ url_for('static', filename='profiles/' + usuario.profile_pic) }}"
+                    src="{{ url_for('static', filename='profiles/' + (usuario.profile_pic or 'default.png')) }}"
                     alt="Foto de perfil de {{ usuario.nome }}"
                 >
             </div>
 
             <div class="perfil-info">
                 <span class="perfil-label">PERFIL</span>
-
                 <h2>{{ usuario.nome }}</h2>
-
                 <p>{{ usuario.email }}</p>
             </div>
 
         </div>
-
 
         <!-- ALTERAR NOME -->
         <div class="conta-card">
@@ -49,7 +47,11 @@ Minha Conta | Ink & Dreams
                 </div>
             </div>
 
-            <form action="/editar_nome" method="POST" class="conta-form">
+            <form
+                action="{{ url_for('editar_nome') }}"
+                method="POST"
+                class="conta-form"
+            >
 
                 <label for="nome">Novo nome</label>
 
@@ -59,6 +61,7 @@ Minha Conta | Ink & Dreams
                     type="text"
                     placeholder="Digite seu novo nome"
                     value="{{ usuario.nome }}"
+                    maxlength="80"
                     required
                 >
 
@@ -69,7 +72,6 @@ Minha Conta | Ink & Dreams
             </form>
 
         </div>
-
 
         <!-- ALTERAR SENHA -->
         <div class="conta-card">
@@ -83,7 +85,11 @@ Minha Conta | Ink & Dreams
                 </div>
             </div>
 
-            <form action="/alterar_senha" method="POST" class="conta-form">
+            <form
+                action="{{ url_for('alterar_senha') }}"
+                method="POST"
+                class="conta-form"
+            >
 
                 <label for="senha_atual">Senha atual</label>
 
@@ -92,6 +98,7 @@ Minha Conta | Ink & Dreams
                     type="password"
                     name="senha_atual"
                     placeholder="Digite sua senha atual"
+                    autocomplete="current-password"
                     required
                 >
 
@@ -102,6 +109,8 @@ Minha Conta | Ink & Dreams
                     type="password"
                     name="nova_senha"
                     placeholder="Digite sua nova senha"
+                    autocomplete="new-password"
+                    minlength="8"
                     required
                 >
 
@@ -113,8 +122,7 @@ Minha Conta | Ink & Dreams
 
         </div>
 
-
-        <!-- FOTO -->
+        <!-- FOTO DE PERFIL -->
         <div class="conta-card">
 
             <div class="card-titulo">
@@ -127,7 +135,7 @@ Minha Conta | Ink & Dreams
             </div>
 
             <form
-                action="/upload_foto"
+                action="{{ url_for('upload_foto') }}"
                 method="POST"
                 enctype="multipart/form-data"
                 class="conta-form"
@@ -139,7 +147,7 @@ Minha Conta | Ink & Dreams
                     id="foto"
                     type="file"
                     name="foto"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
                     required
                 >
 
@@ -151,8 +159,7 @@ Minha Conta | Ink & Dreams
 
         </div>
 
-
-        <!-- SAIR -->
+        <!-- SAIR DA CONTA -->
         <div class="conta-sair">
 
             <div>
@@ -160,7 +167,10 @@ Minha Conta | Ink & Dreams
                 <p>Você poderá entrar novamente quando quiser.</p>
             </div>
 
-            <a href="/logout" class="btn-sair">
+            <a
+                href="{{ url_for('logout') }}"
+                class="btn-sair"
+            >
                 Sair da conta
             </a>
 
