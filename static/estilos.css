@@ -5065,3 +5065,468 @@ color: #ffffff !important;
     max-width: 750px !important;
     margin: 30px auto 0 !important;
 }
+
+
+/* CLIMA LITERÁRIO */
+
+.clima-literario {
+    background: #f5efe3;
+    border: 1px solid #d8c6a0;
+    border-radius: 18px;
+    padding: 35px;
+    margin: 35px 0;
+    color: #4a1822;
+}
+
+.clima-literario-cabecalho {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.clima-literario-cabecalho small {
+    color: #a17b36;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.clima-literario-cabecalho h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.clima-literario-cabecalho p {
+    color: #72565a;
+}
+
+.clima-formulario {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.clima-formulario input {
+    width: 65%;
+    max-width: 450px;
+    padding: 13px;
+    border: 1px solid #c9a45c;
+    border-radius: 8px;
+    background: white;
+    outline: none;
+}
+
+.clima-formulario button {
+    background: #4a1822;
+    color: #f5efe3;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.clima-formulario button:hover {
+    background: #6b2936;
+}
+
+.clima-erro {
+    text-align: center;
+    color: #a32626;
+}
+
+.clima-atual {
+    background: white;
+    border-radius: 14px;
+    padding: 25px;
+    border: 1px solid #e5d8c0;
+}
+
+.clima-local {
+    text-align: center;
+}
+
+.clima-local h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    margin-bottom: 3px;
+}
+
+.clima-local p {
+    color: #806b68;
+}
+
+.clima-temperatura {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.clima-temperatura strong {
+    font-size: 48px;
+    color: #4a1822;
+}
+
+.clima-temperatura span {
+    color: #a17b36;
+    font-weight: bold;
+}
+
+.clima-detalhes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    text-align: center;
+    margin-top: 25px;
+}
+
+.clima-detalhes div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.clima-detalhes span {
+    color: #806b68;
+    font-size: 13px;
+}
+
+.clima-detalhes strong {
+    color: #4a1822;
+}
+
+.clima-previsao {
+    margin-top: 30px;
+}
+
+.clima-previsao h3 {
+    font-family: 'Playfair Display', serif;
+    margin-bottom: 18px;
+}
+
+.clima-dias {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.clima-dia {
+    background: white;
+    border: 1px solid #e5d8c0;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+}
+
+.clima-dia strong {
+    color: #4a1822;
+}
+
+.clima-dia span {
+    display: block;
+    color: #a17b36;
+    margin: 10px 0;
+}
+
+.clima-dia p {
+    line-height: 1.7;
+}
+
+.clima-dia small {
+    color: #806b68;
+}
+
+@media (max-width: 650px) {
+    .clima-literario {
+        padding: 20px;
+    }
+
+    .clima-formulario {
+        flex-direction: column;
+    }
+
+    .clima-formulario input {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+    }
+
+    .clima-detalhes {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .clima-dias {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* RESULTADO DO CLIMA LITERÁRIO */
+
+.resultado-clima {
+    max-width: 1100px;
+    margin: 60px auto;
+    padding: 35px;
+    color: #4a1822;
+}
+
+.resultado-clima-cabecalho {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.resultado-clima-cabecalho span,
+.resultado-clima-texto span {
+    color: #c9a45c;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.resultado-clima-cabecalho h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 38px;
+    margin: 15px 0;
+}
+
+.resultado-clima-cabecalho p {
+    color: #777;
+}
+
+.resultado-clima-frase {
+    background: #f5efe3;
+    border-left: 4px solid #c9a45c;
+    padding: 25px;
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.resultado-clima-frase p {
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.resultado-clima-conteudo {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 50px;
+    padding: 35px;
+    background: #f5efe3;
+    border-radius: 12px;
+}
+
+.resultado-clima-texto {
+    flex: 1;
+}
+
+.resultado-clima-texto h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 29px;
+    margin: 15px 0;
+}
+
+.resultado-clima-texto h3 {
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    margin-top: 30px;
+}
+
+.resultado-clima-texto p {
+    line-height: 1.7;
+    color: #65565a;
+}
+
+.resultado-clima-capa {
+    flex: 0 0 260px;
+    text-align: center;
+}
+
+.resultado-clima-capa img {
+    width: 100%;
+    max-width: 240px;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.botao-conhecer-livro {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 13px 25px;
+    background: #4a1822;
+    color: #f5efe3;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.botao-conhecer-livro:hover {
+    background: #6b2936;
+}
+
+.voltar-catalogo {
+    display: block;
+    width: fit-content;
+    margin: 30px auto 0;
+    color: #4a1822;
+    text-decoration: none;
+}
+
+.voltar-catalogo:hover {
+    color: #c9a45c;
+}
+
+@media (max-width: 700px) {
+    .resultado-clima {
+        padding: 20px;
+        margin: 30px auto;
+    }
+
+    .resultado-clima-conteudo {
+        flex-direction: column-reverse;
+        text-align: center;
+        padding: 25px;
+        gap: 25px;
+    }
+
+    .resultado-clima-capa {
+        flex: auto;
+        width: 100%;
+    }
+
+    .resultado-clima-cabecalho h1 {
+        font-size: 30px;
+    }
+}
+
+
+.botao-consultar-livro {
+    display: block;
+    width: fit-content;
+    margin: 30px auto;
+    padding: 14px 30px;
+    background-color: #4a1822;
+    color: #f5efe3;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.botao-consultar-livro:hover {
+    background-color: #6b2936;
+    color: #ffffff;
+}
+
+
+/* CONSULTA DE CEP */
+
+.pagina-cep {
+    max-width: 750px;
+    margin: 60px auto;
+    padding: 35px;
+    color: #4a1822;
+}
+
+.cep-cabecalho {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.cep-cabecalho span {
+    color: #c9a45c;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.cep-cabecalho h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 38px;
+    margin: 15px 0;
+}
+
+.cep-cabecalho p {
+    color: #777;
+}
+
+.cep-formulario {
+    background: #f5efe3;
+    padding: 30px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.cep-formulario label {
+    font-weight: bold;
+}
+
+.cep-formulario input {
+    padding: 14px;
+    border: 1px solid #d8cbb8;
+    border-radius: 5px;
+    font-size: 16px;
+    outline: none;
+}
+
+.cep-formulario input:focus {
+    border-color: #4a1822;
+}
+
+.cep-formulario button {
+    padding: 14px;
+    background: #4a1822;
+    color: #f5efe3;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.cep-formulario button:hover {
+    background: #6b2936;
+}
+
+.cep-erro {
+    color: #a52a2a;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.cep-resultado {
+    margin-top: 30px;
+    padding: 30px;
+    background: #f5efe3;
+    border-left: 4px solid #c9a45c;
+    border-radius: 8px;
+}
+
+.cep-resultado h2 {
+    font-family: "Playfair Display", serif;
+    margin-bottom: 20px;
+}
+
+.cep-resultado p {
+    padding: 8px 0;
+    border-bottom: 1px solid #e2d8c9;
+    color: #65565a;
+}
+
+@media (max-width: 600px) {
+    .pagina-cep {
+        padding: 20px;
+        margin: 30px auto;
+    }
+
+    .cep-cabecalho h1 {
+        font-size: 30px;
+    }
+}

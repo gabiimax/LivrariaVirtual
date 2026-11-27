@@ -1,3 +1,4 @@
+
 {% extends "layout.html" %}
 
 {% block titulo %}
@@ -14,12 +15,7 @@ Finalizar compra | Ink & Dreams
         <p>Confira os itens do seu pedido e informe o endereço de entrega.</p>
     </div>
 
-
     <div class="checkout-conteudo">
-
-        <!-- ==============================
-             ITENS DO PEDIDO
-        =============================== -->
 
         <div class="checkout-itens">
 
@@ -28,28 +24,21 @@ Finalizar compra | Ink & Dreams
             <div class="checkout-item">
 
                 <div class="checkout-capa">
-
                     {% if item.imagem %}
                         <img
                             src="{{ url_for('static', filename='imagens/' + item.imagem) }}"
                             alt="Capa de {{ item.titulo }}"
                         >
                     {% endif %}
-
                 </div>
 
                 <div class="checkout-info">
-
                     <h2>{{ item.titulo }}</h2>
-
                     <p>{{ item.autor }}</p>
 
                     {% if item.quantidade %}
-                        <span>
-                            Quantidade: {{ item.quantidade }}
-                        </span>
+                        <span>Quantidade: {{ item.quantidade }}</span>
                     {% endif %}
-
                 </div>
 
                 <div class="checkout-preco">
@@ -61,11 +50,6 @@ Finalizar compra | Ink & Dreams
             {% endfor %}
 
         </div>
-
-
-        <!-- ==============================
-             ENDEREÇO DE ENTREGA
-        =============================== -->
 
         <div class="checkout-endereco">
 
@@ -82,11 +66,17 @@ Finalizar compra | Ink & Dreams
                         type="text"
                         id="nome"
                         name="nome"
+                        value="{{ usuario.nome or '' }}"
                         placeholder="Digite seu nome"
                         required
                     >
                 </div>
 
+                {% if usuario.cep %}
+                    <p class="endereco-salvo">
+                        Seu endereço salvo já foi carregado.
+                    </p>
+                {% endif %}
 
                 <div class="linha-campos">
 
@@ -98,6 +88,7 @@ Finalizar compra | Ink & Dreams
                             id="cep"
                             name="cep"
                             placeholder="00000-000"
+                            value="{{ usuario.cep or '' }}"
                             maxlength="9"
                             required
                         >
@@ -111,12 +102,12 @@ Finalizar compra | Ink & Dreams
                             id="numero"
                             name="numero"
                             placeholder="123"
+                            value="{{ usuario.numero or '' }}"
                             required
                         >
                     </div>
 
                 </div>
-
 
                 <div class="campo-checkout">
                     <label for="rua">Rua</label>
@@ -126,10 +117,10 @@ Finalizar compra | Ink & Dreams
                         id="rua"
                         name="rua"
                         placeholder="Nome da rua"
+                        value="{{ usuario.rua or '' }}"
                         required
                     >
                 </div>
-
 
                 <div class="linha-campos">
 
@@ -141,6 +132,7 @@ Finalizar compra | Ink & Dreams
                             id="bairro"
                             name="bairro"
                             placeholder="Nome do bairro"
+                            value="{{ usuario.bairro or '' }}"
                             required
                         >
                     </div>
@@ -153,12 +145,12 @@ Finalizar compra | Ink & Dreams
                             id="cidade"
                             name="cidade"
                             placeholder="Nome da cidade"
+                            value="{{ usuario.cidade or '' }}"
                             required
                         >
                     </div>
 
                 </div>
-
 
                 <div class="linha-campos">
 
@@ -167,61 +159,43 @@ Finalizar compra | Ink & Dreams
 
                         <select id="estado" name="estado" required>
 
-                            <option value="">
-                                Selecione
-                            </option>
+                            <option value="">Selecione</option>
 
-                            <option value="AC">Acre</option>
-                            <option value="AL">Alagoas</option>
-                            <option value="AP">Amapá</option>
-                            <option value="AM">Amazonas</option>
-                            <option value="BA">Bahia</option>
-                            <option value="CE">Ceará</option>
-                            <option value="DF">Distrito Federal</option>
-                            <option value="ES">Espírito Santo</option>
-                            <option value="GO">Goiás</option>
-                            <option value="MA">Maranhão</option>
-                            <option value="MT">Mato Grosso</option>
-                            <option value="MS">Mato Grosso do Sul</option>
-                            <option value="MG">Minas Gerais</option>
-                            <option value="PA">Pará</option>
-                            <option value="PB">Paraíba</option>
-                            <option value="PR">Paraná</option>
-                            <option value="PE">Pernambuco</option>
-                            <option value="PI">Piauí</option>
-                            <option value="RJ">Rio de Janeiro</option>
-                            <option value="RN">Rio Grande do Norte</option>
-                            <option value="RS">Rio Grande do Sul</option>
-                            <option value="RO">Rondônia</option>
-                            <option value="RR">Roraima</option>
-                            <option value="SC">Santa Catarina</option>
-                            <option value="SP">São Paulo</option>
-                            <option value="SE">Sergipe</option>
-                            <option value="TO">Tocantins</option>
+                            {% for uf in [
+                                "AC", "AL", "AP", "AM", "BA", "CE",
+                                "DF", "ES", "GO", "MA", "MT", "MS",
+                                "MG", "PA", "PB", "PR", "PE", "PI",
+                                "RJ", "RN", "RS", "RO", "RR", "SC",
+                                "SP", "SE", "TO"
+                            ] %}
+
+                                <option
+                                    value="{{ uf }}"
+                                    {% if usuario.estado == uf %}selected{% endif %}
+                                >
+                                    {{ uf }}
+                                </option>
+
+                            {% endfor %}
 
                         </select>
-
                     </div>
 
                     <div class="campo-checkout">
-                        <label for="complemento">
-                            Complemento
-                        </label>
+                        <label for="complemento">Complemento</label>
 
                         <input
                             type="text"
                             id="complemento"
                             name="complemento"
                             placeholder="Apartamento, bloco..."
+                            value="{{ usuario.complemento or '' }}"
                         >
                     </div>
 
                 </div>
 
-
-                <!-- ==============================
-                     RESUMO
-                =============================== -->
+                <p id="mensagem-cep"></p>
 
                 <div class="checkout-resumo">
 
@@ -240,15 +214,12 @@ Finalizar compra | Ink & Dreams
                     </div>
 
                     <div class="resumo-linha resumo-total">
-
                         <span>Total</span>
 
                         <strong>
                             R$ {{ "%.2f"|format(total)|replace(".", ",") }}
                         </strong>
-
                     </div>
-
 
                     <div class="checkout-acao">
 
@@ -265,7 +236,6 @@ Finalizar compra | Ink & Dreams
 
             </form>
 
-
             <a
                 href="{{ url_for('carrinho') }}"
                 class="voltar-carrinho"
@@ -278,5 +248,59 @@ Finalizar compra | Ink & Dreams
     </div>
 
 </section>
+
+<script>
+
+const campoCep = document.getElementById("cep");
+const mensagemCep = document.getElementById("mensagem-cep");
+
+campoCep.addEventListener("blur", async function() {
+
+    const cep = campoCep.value.replace(/\D/g, "");
+
+    if (cep.length !== 8) {
+        return;
+    }
+
+    mensagemCep.textContent = "Consultando CEP...";
+
+    try {
+
+        const resposta = await fetch(
+            `https://viacep.com.br/ws/${cep}/json/`
+        );
+
+        const dados = await resposta.json();
+
+        if (dados.erro) {
+            mensagemCep.textContent = "CEP não encontrado.";
+            return;
+        }
+
+        document.getElementById("rua").value =
+            dados.logradouro || "";
+
+        document.getElementById("bairro").value =
+            dados.bairro || "";
+
+        document.getElementById("cidade").value =
+            dados.localidade || "";
+
+        document.getElementById("estado").value =
+            dados.uf || "";
+
+        mensagemCep.textContent =
+            "Endereço encontrado! Confira os dados e informe o número.";
+
+    } catch (erro) {
+
+        mensagemCep.textContent =
+            "Não foi possível consultar o CEP. Tente novamente.";
+
+    }
+
+});
+
+</script>
 
 {% endblock %}

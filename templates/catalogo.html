@@ -73,6 +73,140 @@ Catálogo | Ink & Dreams
     </section>
 
 
+    <section class="clima-literario">
+
+        <div class="clima-literario-cabecalho">
+            <small>INK & DREAMS APRESENTA</small>
+            <h2>Clima Literário</h2>
+            <p>
+                Descubra como está o tempo e encontre uma leitura
+                que combine com o clima do seu dia.
+            </p>
+        </div>
+
+        <form action="{{ url_for('catalogo_livros') }}" method="GET"
+            class="clima-formulario">
+
+            <input
+                type="text"
+                name="cidade"
+                placeholder="Digite o nome da sua cidade..."
+                value="{{ cidade or '' }}"
+                required
+            >
+
+            <button type="submit">
+                Consultar clima
+            </button>
+
+        </form>
+
+        {% if erro_clima %}
+            <p class="clima-erro">{{ erro_clima }}</p>
+        {% endif %}
+
+        {% if clima %}
+
+            <div class="clima-atual">
+
+                <div class="clima-local">
+                    <h3>{{ clima.cidade }}</h3>
+                    <p>
+                        {% if clima.estado %}
+                            {{ clima.estado }},
+                        {% endif %}
+                        {{ clima.pais }}
+                    </p>
+                </div>
+
+                <div class="clima-temperatura">
+                    <strong>{{ clima.temperatura }}°C</strong>
+                    <span>{{ clima.descricao }}</span>
+                </div>
+
+                <div class="clima-detalhes">
+
+                    <div>
+                        <span>Sensação térmica</span>
+                        <strong>{{ clima.sensacao }}°C</strong>
+                    </div>
+
+                    <div>
+                        <span>Umidade</span>
+                        <strong>{{ clima.umidade }}%</strong>
+                    </div>
+
+                    <div>
+                        <span>Vento</span>
+                        <strong>{{ clima.vento }} km/h</strong>
+                    </div>
+
+                    <div>
+                        <span>Precipitação</span>
+                        <strong>{{ clima.precipitacao }} mm</strong>
+                    </div>
+
+                    <div>
+                        <span>Nascer do sol</span>
+                        <strong>{{ clima.nascer_sol[11:16] }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Pôr do sol</span>
+                        <strong>{{ clima.por_sol[11:16] }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="clima-previsao">
+
+                
+                <h3>Previsão para os próximos dias</h3>
+
+                <div class="clima-dias">
+
+                    {% for dia in clima.previsao %}
+
+                        <div class="clima-dia">
+
+                            <strong>{{ dia.data }}</strong>
+
+                            <span>{{ dia.descricao }}</span>
+
+                            <p>
+                                Máx. {{ dia.maxima }}°C
+                                <br>
+                                Mín. {{ dia.minima }}°C
+                            </p>
+
+                            <small>
+                                Chuva: {{ dia.probabilidade_chuva }}%
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <a href="{{ url_for('resultado_clima', cidade=clima.cidade) }}"
+                    class="botao-consultar-livro">
+                    Consultar livro
+                </a>
+
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+
     <!-- LIVROS -->
 
     <div class="catalogo-topo">

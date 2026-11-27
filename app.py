@@ -4,8 +4,12 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import inspect, text
+
 import random
 import os
+import requests
+
 print(os.path.abspath("site.db"))
 
 from livros import catalogo, Livro
@@ -24,6 +28,240 @@ app.config["MAIL_USERNAME"] = "inkdreams61@gmail.com"
 app.config["MAIL_PASSWORD"] = "bajedtwwtsvrifmh"
 
 mail = Mail(app)
+
+def buscar_cidade(cidade):
+
+    url = "https://geocoding-api.open-meteo.com/v1/search"
+
+    parametros = {
+        "name": cidade,
+        "count": 1,
+        "language": "pt",
+        "format": "json",
+        "countryCode": "BR"
+    }
+
+    resposta = requests.get(
+        url,
+        params=parametros,
+        timeout=10
+    )
+
+    resposta.raise_for_status()
+
+    dados = resposta.json()
+
+    resultados = dados.get("results", [])
+
+    if not resultados:
+        return None
+
+    return resultados[0]
+
+def buscar_clima(latitude, longitude):
+
+    url = "https://api.open-meteo.com/v1/forecast"
+
+    parametros = {
+        "latitude": latitude,
+        "longitude": longitude,
+
+        "current": [
+            "temperature_2m",
+            "apparent_temperature",
+            "relative_humidity_2m",
+            "precipitation",
+            "rain",
+            "showers",
+            "weather_code",
+            "wind_speed_10m",
+            "is_day"
+        ],
+
+        "daily": [
+            "weather_code",
+            "temperature_2m_max",
+            "temperature_2m_min",
+            "precipitation_probability_max",
+            "precipitation_sum",
+            "sunrise",
+            "sunset"
+        ],
+
+        "timezone": "auto",
+        "forecast_days": 3
+    }
+
+    resposta = requests.get(
+        url,
+        params=parametros,
+        timeout=10
+    )
+
+    resposta.raise_for_status()
+
+    return resposta.json()
+
+def buscar_endereco_cep(cep):
+
+    cep = "".join(
+        caractere for caractere in cep
+        if caractere.isdigit()
+    )
+
+    if len(cep) != 8:
+        return None
+
+    url = f"https://viacep.com.br/ws/{cep}/json/"
+
+    resposta = requests.get(url, timeout=10)
+    resposta.raise_for_status()
+
+    dados = resposta.json()
+
+    if dados.get("erro"):
+        return None
+
+    return dados
+
+@app.route("/consulta-cep", methods=["GET", "POST"])
+def consulta_cep():
+
+    endereco = None
+    erro = None
+    cep = ""
+
+    if request.method == "POST":
+
+        cep = request.form.get("cep", "").strip()
+
+        try:
+            endereco = buscar_endereco_cep(cep)
+
+            if endereco is None:
+                erro = "CEP inválido ou não encontrado."
+
+        except requests.RequestException:
+            erro = "Não foi possível consultar o CEP. Tente novamente."
+
+    return render_template(
+        "cep.html",
+        endereco=endereco,
+        erro=erro,
+        cep=cep
+    )
+
+def descrever_clima(codigo):
+
+    descricoes = {
+        0: "Céu limpo",
+        1: "Predominantemente limpo",
+        2: "Parcialmente nublado",
+        3: "Nublado",
+        45: "Neblina",
+        48: "Neblina com geada",
+        51: "Garoa leve",
+        53: "Garoa moderada",
+        55: "Garoa intensa",
+        56: "Garoa congelante leve",
+        57: "Garoa congelante intensa",
+        61: "Chuva leve",
+        63: "Chuva moderada",
+        65: "Chuva forte",
+        66: "Chuva congelante leve",
+        67: "Chuva congelante forte",
+        71: "Neve leve",
+        73: "Neve moderada",
+        75: "Neve forte",
+        77: "Grãos de neve",
+        80: "Pancadas de chuva leves",
+        81: "Pancadas de chuva moderadas",
+        82: "Pancadas de chuva fortes",
+        85: "Pancadas de neve leves",
+        86: "Pancadas de neve fortes",
+        95: "Tempestade",
+        96: "Tempestade com granizo leve",
+        99: "Tempestade com granizo forte"
+    }
+
+    return descricoes.get(codigo, "Condição desconhecida")
+
+
+def gerar_recomendacao_climatica(clima):
+
+    descricao = clima["descricao"].lower()
+    temperatura = clima["temperatura"]
+
+    # Define o estilo de leitura conforme o clima
+
+    if any(palavra in descricao for palavra in [
+        "chuva", "garoa", "tempestade"
+    ]):
+        generos = ["romance", "ficção"]
+        tema = "Um dia para desacelerar e aproveitar uma boa história."
+        frase = "Há dias em que tudo o que precisamos é de uma história para acompanhar a chuva."
+
+    elif temperatura <= 16:
+        generos = ["fantasia"]
+        tema = "O frio combina com histórias capazes de transportar você para outros mundos."
+        frase = "Enquanto o mundo lá fora esfria, novas histórias podem aquecer a imaginação."
+
+    elif temperatura >= 25:
+        generos = ["romance"]
+        tema = "Um clima leve pede uma leitura envolvente."
+        frase = "Cada dia ensolarado pode ser o começo de uma história inesquecível."
+
+    elif any(palavra in descricao for palavra in [
+        "nublado", "neblina"
+    ]):
+        generos = ["fantasia", "suspense"]
+        tema = "Um céu misterioso combina com histórias cheias de descobertas."
+        frase = "Nem todo mistério está no céu. Alguns esperam entre as páginas de um livro."
+
+    else:
+        generos = ["romance", "fantasia"]
+        tema = "Um dia perfeito para descobrir uma nova história."
+        frase = "Toda leitura é uma oportunidade de encontrar um novo universo."
+
+    # Procura livros dos gêneros escolhidos
+
+    candidatos = [
+        livro for livro in catalogo
+        if any(
+            genero in livro.genero.lower()
+            for genero in generos
+        )
+    ]
+
+    # Caso não encontre livros desses gêneros
+
+    if not candidatos:
+        candidatos = catalogo[:]
+
+    # Evita repetir recomendações recentes
+
+    usados = session.get("livros_clima_usados", [])
+
+    disponiveis = [
+        livro for livro in candidatos
+        if livro.titulo not in usados
+    ]
+
+    if not disponiveis:
+        usados = []
+        disponiveis = candidatos
+
+    livro_escolhido = random.choice(disponiveis)
+
+    usados.append(livro_escolhido.titulo)
+
+    session["livros_clima_usados"] = usados[-10:]
+
+    return {
+        "livro": livro_escolhido,
+        "tema": tema,
+        "frase": frase
+    }
 
 def enviar_ebook(email, titulo, arquivo_pdf):
 
@@ -63,6 +301,14 @@ class Usuario(db.Model, UserMixin):
 
     favoritos_json = db.Column(db.PickleType, default=list)
     carrinho_json = db.Column(db.PickleType, default=list)
+
+    cep = db.Column(db.String(9))
+    rua = db.Column(db.String(200))
+    numero = db.Column(db.String(20))
+    complemento = db.Column(db.String(100))
+    bairro = db.Column(db.String(100))
+    cidade = db.Column(db.String(100))
+    estado = db.Column(db.String(2))
 
     is_admin = db.Column(db.Boolean, default=False)
 
@@ -993,6 +1239,7 @@ def login():
 
     return render_template("login.html")
 
+
 @app.route("/catalogo")
 def catalogo_livros():
 
@@ -1001,35 +1248,123 @@ def catalogo_livros():
 
     livros = LivroDB.query.all()
 
+    cidade = request.args.get("cidade", "").strip()
+
+    clima = None
+    erro_clima = None
+
+    if cidade:
+        try:
+            local = buscar_cidade(cidade)
+
+            if local:
+                dados = buscar_clima(
+                    local["latitude"],
+                    local["longitude"]
+                )
+
+                atual = dados["current"]
+                diario = dados["daily"]
+
+                previsao = []
+
+                for i, data in enumerate(diario["time"]):
+                    previsao.append({
+                        "data": data,
+                        "descricao": descrever_clima(
+                            diario["weather_code"][i]
+                        ),
+                        "maxima": diario["temperature_2m_max"][i],
+                        "minima": diario["temperature_2m_min"][i],
+                        "probabilidade_chuva": diario[
+                            "precipitation_probability_max"
+                        ][i],
+                        "precipitacao": diario[
+                            "precipitation_sum"
+                        ][i]
+                    })
+
+                clima = {
+                    "cidade": local["name"],
+                    "estado": local.get("admin1"),
+                    "pais": local.get("country"),
+
+                    "temperatura": atual["temperature_2m"],
+                    "sensacao": atual["apparent_temperature"],
+                    "umidade": atual["relative_humidity_2m"],
+                    "vento": atual["wind_speed_10m"],
+                    "chuva": atual["rain"],
+                    "precipitacao": atual["precipitation"],
+                    "descricao": descrever_clima(
+                        atual["weather_code"]
+                    ),
+
+                    "nascer_sol": diario["sunrise"][0],
+                    "por_sol": diario["sunset"][0],
+
+                    "previsao": previsao
+                }
+
+            else:
+                erro_clima = "Cidade não encontrada. Tente novamente."
+
+        except (requests.RequestException, KeyError, TypeError):
+            erro_clima = "Não foi possível consultar o clima. Tente novamente."
+
     return render_template(
         "catalogo.html",
-        livros=livros
+        livros=livros,
+        cidade=cidade,
+        clima=clima,
+        erro_clima=erro_clima
     )
 
-@app.route("/favoritar/<titulo>")
-def favoritar(titulo):
+
+@app.route("/resultado-clima")
+def resultado_clima():
 
     if "email" not in session:
-        return redirect("/login")
-
-    usuario = Usuario.query.filter_by(email=session["email"]).first()
-
-    if not usuario:
         return redirect("/cadastro")
 
-    for livro in catalogo:
-        if livro.titulo == titulo:
+    cidade = request.args.get("cidade", "").strip()
 
-            if livro.titulo not in usuario.favoritos_json:
-                favoritos = usuario.favoritos_json.copy()
-                favoritos.append(livro.titulo)
-                usuario.favoritos_json = favoritos
-                db.session.commit()
-                atualizar_conquistas(usuario)
+    if not cidade:
+        return redirect("/catalogo")
 
-            break
+    try:
+        local = buscar_cidade(cidade)
 
-    return redirect("/favoritos")
+        if not local:
+            return redirect("/catalogo")
+
+        dados = buscar_clima(
+            local["latitude"],
+            local["longitude"]
+        )
+
+        atual = dados["current"]
+
+        clima = {
+            "cidade": local["name"],
+            "temperatura": atual["temperature_2m"],
+            "descricao": descrever_clima(
+                atual["weather_code"]
+            )
+        }
+
+        recomendacao = gerar_recomendacao_climatica(clima)
+
+        return render_template(
+            "resultado_clima.html",
+            clima=clima,
+            livro=recomendacao["livro"],
+            tema=recomendacao["tema"],
+            frase=recomendacao["frase"]
+        )
+
+    except (requests.RequestException, KeyError, TypeError):
+        return redirect("/catalogo")
+
 
 @app.route("/livro/<titulo>")
 def pagina_livro(titulo):
@@ -1105,6 +1440,25 @@ def remover_favorito(titulo):
     db.session.commit()
 
     return redirect("/favoritos")
+
+@app.route("/favoritar/<titulo>")
+def favoritar(titulo):
+
+    if "email" not in session:
+        return redirect("/login")
+
+    usuario = Usuario.query.filter_by(
+        email=session["email"]
+    ).first()
+
+    if not usuario:
+        return redirect("/cadastro")
+
+    if titulo not in usuario.favoritos_json:
+        usuario.favoritos_json.append(titulo)
+        db.session.commit()
+
+    return redirect("/catalogo")
 
 @app.route("/pesquisa")
 def pesquisa():
@@ -1357,6 +1711,7 @@ def remover_carrinho(indice):
 
     return redirect("/carrinho")
 
+
 @app.route("/checkout", methods=["GET", "POST"])
 def checkout():
 
@@ -1379,15 +1734,26 @@ def checkout():
 
     if request.method == "POST":
 
+        usuario.nome = request.form["nome"].strip()
+        usuario.cep = request.form["cep"]
+        usuario.rua = request.form["rua"]
+        usuario.numero = request.form["numero"]
+        usuario.complemento = request.form.get("complemento", "")
+        usuario.bairro = request.form["bairro"]
+        usuario.cidade = request.form["cidade"]
+        usuario.estado = request.form["estado"]
+
+        db.session.commit()
+
         endereco = {
-            "nome": request.form["nome"],
-            "cep": request.form["cep"],
-            "rua": request.form["rua"],
-            "numero": request.form["numero"],
-            "complemento": request.form["complemento"],
-            "bairro": request.form["bairro"],
-            "cidade": request.form["cidade"],
-            "estado": request.form["estado"]
+            "nome": usuario.nome,
+            "cep": usuario.cep,
+            "rua": usuario.rua,
+            "numero": usuario.numero,
+            "complemento": usuario.complemento,
+            "bairro": usuario.bairro,
+            "cidade": usuario.cidade,
+            "estado": usuario.estado
         }
 
         session["endereco"] = endereco
@@ -1397,8 +1763,10 @@ def checkout():
     return render_template(
         "checkout.html",
         carrinho=carrinho,
-        total=total
+        total=total,
+        usuario=usuario
     )
+
 
 @app.route("/confirmar_compra")
 def confirmar_compra():
@@ -1632,6 +2000,33 @@ def avaliar(titulo):
     return redirect("/livro/" + titulo)
 
 with app.app_context():
+
+    colunas_existentes = {
+        coluna["name"]
+        for coluna in inspect(db.engine).get_columns("usuario")
+    }
+
+    novas_colunas = {
+        "cep": "VARCHAR(9)",
+        "rua": "VARCHAR(200)",
+        "numero": "VARCHAR(20)",
+        "complemento": "VARCHAR(100)",
+        "bairro": "VARCHAR(100)",
+        "cidade": "VARCHAR(100)",
+        "estado": "VARCHAR(2)"
+    }
+
+    with db.engine.begin() as conexao:
+
+        for nome, tipo in novas_colunas.items():
+
+            if nome not in colunas_existentes:
+
+                conexao.execute(
+                    text(
+                        f'ALTER TABLE usuario ADD COLUMN "{nome}" {tipo}'
+                    )
+                )
 
     db.create_all()
 

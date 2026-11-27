@@ -216,3 +216,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Ambiente virtual
+venv/
+
+# Banco de dados local
+instance/site.db
+
+# Arquivos temporários do Python
+__pycache__/
+*.pyc
+
+# Arquivos de configuração privada
+.env

@@ -1,0 +1,61 @@
+
+{% extends "layout.html" %}
+
+{% block titulo %}
+Consulta de CEP | Ink & Dreams
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cep">
+
+    <div class="cep-cabecalho">
+        <span>FERRAMENTA DE CONSULTA</span>
+        <h1>Consulta de CEP</h1>
+        <p>Descubra o endereço a partir de um CEP.</p>
+    </div>
+
+    <form method="POST" class="cep-formulario">
+
+        <label for="cep">Digite seu CEP</label>
+
+        <input
+            type="text"
+            id="cep"
+            name="cep"
+            placeholder="00000-000"
+            value="{{ cep }}"
+            maxlength="9"
+            required
+        >
+
+        <button type="submit">
+            Consultar CEP
+        </button>
+
+    </form>
+
+    {% if erro %}
+        <p class="cep-erro">{{ erro }}</p>
+    {% endif %}
+
+    {% if endereco %}
+
+        <div class="cep-resultado">
+
+            <h2>Endereço encontrado</h2>
+
+            <p><strong>CEP:</strong> {{ endereco.cep }}</p>
+            <p><strong>Logradouro:</strong> {{ endereco.logradouro }}</p>
+            <p><strong>Complemento:</strong> {{ endereco.complemento or "Não informado" }}</p>
+            <p><strong>Bairro:</strong> {{ endereco.bairro }}</p>
+            <p><strong>Cidade:</strong> {{ endereco.localidade }}</p>
+            <p><strong>Estado:</strong> {{ endereco.uf }}</p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

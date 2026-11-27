@@ -1,0 +1,69 @@
+
+{% extends "layout.html" %}
+
+{% block titulo %}
+Seu livro do dia | Ink & Dreams
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="resultado-clima">
+
+    <div class="resultado-clima-cabecalho">
+        <span>CLIMA LITERÁRIO DO DIA</span>
+
+        <h1>Uma leitura para este momento</h1>
+
+        <p>
+            {{ clima.cidade }} • {{ clima.descricao }} •
+            {{ clima.temperatura }}°C
+        </p>
+    </div>
+
+    <div class="resultado-clima-frase">
+        <p>“{{ frase }}”</p>
+    </div>
+
+    <div class="resultado-clima-conteudo">
+
+        <div class="resultado-clima-texto">
+            <span>SUA LEITURA DE HOJE</span>
+
+            <h2>{{ tema }}</h2>
+
+            <p>
+                Escolhemos uma história do nosso catálogo
+                que combina com o clima de hoje.
+            </p>
+
+            <h3>{{ livro.titulo }}</h3>
+
+            <p>{{ livro.autor }}</p>
+
+            <p>{{ livro.genero }}</p>
+
+            <a
+                href="{{ url_for('pagina_livro', titulo=livro.titulo) }}"
+                class="botao-conhecer-livro"
+            >
+                Conhecer este livro
+            </a>
+        </div>
+
+        <div class="resultado-clima-capa">
+            <img
+                src="{{ url_for('static', filename='imagens/' + livro.imagem) }}"
+                alt="Capa de {{ livro.titulo }}"
+            >
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('catalogo_livros') }}"
+       class="voltar-catalogo">
+        Voltar ao catálogo
+    </a>
+
+</section>
+
+{% endblock %}
