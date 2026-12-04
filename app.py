@@ -1990,9 +1990,10 @@ with app.app_context():
     db.session.commit()
 
 
-if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-        carregar_livros_no_banco()
+with app.app_context():
+    db.create_all()
+    carregar_livros_no_banco()
 
+
+if __name__ == "__main__":
     app.run(debug=True)
