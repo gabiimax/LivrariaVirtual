@@ -1,10 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{% block titulo %}Ink & Dreams{% endblock %}</title>
@@ -18,7 +17,13 @@
         rel="stylesheet"
     >
 
-    <!-- CSS -->
+    <!-- Ícones Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <!-- CSS principal da Ink & Dreams -->
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='estilos.css') }}"
@@ -26,102 +31,67 @@
 
 </head>
 
-
 <body>
 
     <header class="navbar">
-
         <div class="navbar-conteudo">
 
             <a href="/" class="logo">
-
-                <span class="logo-principal">
-                    INK & DREAMS
-                </span>
-
-                <span class="logo-subtitulo">
-                    BOOKS · STORIES · DREAMS
-                </span>
-
+                <span class="logo-principal">INK & DREAMS</span>
+                <span class="logo-subtitulo">BOOKS · STORIES · DREAMS</span>
             </a>
 
-
             <nav>
-
                 <a href="/">Início</a>
-
                 <a href="/catalogo">Catálogo</a>
-
                 <a href="/generos">Gêneros</a>
-
                 <a href="/favoritos">Favoritos</a>
-
                 <a href="/conquistas">Conquistas</a>
-
                 <a href="/carrinho">Carrinho</a>
 
-                <a href="/conta">Minha Conta</a>
-
-
                 {% if usuario %}
+                    <a href="/conta">Minha Conta</a>
 
                     {% if usuario.is_admin %}
-
-                        <a href="/admin" class="admin-link">
-                            Admin
-                        </a>
-
+                        <a href="/admin" class="admin-link">Admin</a>
                     {% endif %}
 
+                    <a href="/logout">Sair</a>
+                {% else %}
+                    <a href="/login">Entrar</a>
+                    <a href="/cadastro">Criar conta</a>
                 {% endif %}
-
             </nav>
 
         </div>
 
+        {% if usuario %}
+            <div class="boas-vindas">
+                Bem-vinda(o), {{ usuario.nome }}!
+            </div>
+        {% endif %}
     </header>
 
-
     <main>
-
         {% block conteudo %}
         {% endblock %}
-
     </main>
 
-
     <footer class="footer">
-
         <div class="footer-conteudo">
 
             <div>
-
                 <h2>INK & DREAMS</h2>
-
-                <p>
-                    Entre páginas, encontre novos mundos.
-                </p>
-
+                <p>Entre páginas, encontre novos mundos.</p>
             </div>
 
-
             <div class="footer-final">
-
-                <span>
-                    Ink & Dreams © 2026
-                </span>
-
-                <span>
-                    Feito para quem ama histórias.
-                </span>
-
+                <span>Ink & Dreams © 2026</span>
+                <span>Feito para quem ama histórias.</span>
             </div>
 
         </div>
-
     </footer>
 
-
 </body>
-
 </html>

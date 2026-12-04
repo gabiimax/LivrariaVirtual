@@ -1,31 +1,69 @@
+
 {% extends "layout.html" %}
 
 {% block conteudo %}
 
 <div class="auth-container">
-
     <div class="auth-card">
 
         <h1 class="auth-title">Ink & Dreams</h1>
-        <p class="auth-subtitle">Crie sua conta</p>
+
+        <p class="auth-subtitle">
+            Crie sua conta e descubra novas histórias.
+        </p>
 
         <form method="POST">
-            <input 
-                type="text" 
+
+            <label>Nome completo</label>
+            <input
+                type="text"
                 name="nome"
-                placeholder="Digite seu nome"
-                required>
-            <input 
-                type="email" 
+                placeholder="Como podemos chamar você?"
+                maxlength="80"
+                required
+            >
+
+            <label>Data de nascimento</label>
+            <input
+                type="date"
+                name="data_nascimento"
+                required
+            >
+
+            <label>E-mail</label>
+            <input
+                type="email"
                 name="email"
-                placeholder="Digite seu email"
-                required>
-            <input 
-                type="password" 
-                name="senha"
-                placeholder="Crie uma senha"
-                required>
-            <button type="submit">Cadastrar</button>
+                placeholder="seuemail@exemplo.com"
+                required
+            >
+
+            <label>Senha</label>
+
+            <div class="password-wrapper">
+                <input
+                    type="password"
+                    name="senha"
+                    id="senhaCadastro"
+                    placeholder="Crie uma senha"
+                    minlength="8"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="alternarSenha('senhaCadastro', this)"
+                    aria-label="Mostrar senha"
+                >
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+
+            <button type="submit">
+                Criar minha conta
+            </button>
+
         </form>
 
         <p class="auth-link">
@@ -34,7 +72,23 @@
         </p>
 
     </div>
-
 </div>
+
+<script>
+function alternarSenha(id, botao) {
+    const campo = document.getElementById(id);
+    const icone = botao.querySelector("i");
+
+    if (campo.type === "password") {
+        campo.type = "text";
+        icone.classList.replace("fa-eye", "fa-eye-slash");
+        botao.setAttribute("aria-label", "Ocultar senha");
+    } else {
+        campo.type = "password";
+        icone.classList.replace("fa-eye-slash", "fa-eye");
+        botao.setAttribute("aria-label", "Mostrar senha");
+    }
+}
+</script>
 
 {% endblock %}

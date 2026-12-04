@@ -1,33 +1,86 @@
+
 {% extends "layout.html" %}
 
 {% block conteudo %}
 
 <div class="auth-container">
+
     <div class="auth-card">
+
         <h1 class="auth-title">Ink & Dreams</h1>
-        <p class="auth-subtitle">Entre na sua conta</p>
+
+        <p class="auth-subtitle">
+            Que bom ter você de volta!
+        </p>
+
+        {% if erro %}
+            <p class="auth-error">{{ erro }}</p>
+        {% endif %}
 
         <form method="POST">
-            <input 
-                type="email" 
+
+            <label>E-mail</label>
+
+            <input
+                type="email"
                 name="email"
-                placeholder="Digite seu email"
-                required>
-            <input 
-                type="password" 
-                name="senha"
-                placeholder="Digite sua senha"
-                required>
-            <button type="submit">Entrar</button>
+                placeholder="Seu e-mail"
+                required
+            >
+
+            <label>Senha</label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    name="senha"
+                    id="senhaLogin"
+                    placeholder="Sua senha"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="alternarSenha('senhaLogin', this)"
+                    aria-label="Mostrar senha"
+                >
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+
+            </div>
+
+            <button type="submit">
+                Entrar na minha conta
+            </button>
+
         </form>
 
         <p class="auth-link">
-            Não tem conta?
+            Ainda não tem uma conta?
             <a href="/cadastro">Cadastre-se</a>
         </p>
 
     </div>
 
 </div>
+
+<script>
+function alternarSenha(id, botao) {
+    const campo = document.getElementById(id);
+    const icone = botao.querySelector("i");
+
+    if (campo.type === "password") {
+        campo.type = "text";
+        icone.classList.replace("fa-eye", "fa-eye-slash");
+        botao.setAttribute("aria-label", "Ocultar senha");
+    } else {
+        campo.type = "password";
+        icone.classList.replace("fa-eye-slash", "fa-eye");
+        botao.setAttribute("aria-label", "Mostrar senha");
+    }
+}
+</script>
 
 {% endblock %}

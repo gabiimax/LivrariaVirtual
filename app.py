@@ -1,10 +1,11 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, url_for
 from flask_mail import Mail, Message
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import inspect, text
+from datetime import date
 
 import random
 import os
@@ -225,20 +226,21 @@ def gerar_recomendacao_climatica(clima):
 
     # Procura livros dos gêneros escolhidos
 
+    livros = LivroDB.query.all()
+
+    if not livros:
+        return None
+
     candidatos = [
-        livro for livro in catalogo
+        livro for livro in livros
         if any(
             genero in livro.genero.lower()
             for genero in generos
         )
     ]
 
-    # Caso não encontre livros desses gêneros
-
     if not candidatos:
-        candidatos = catalogo[:]
-
-    # Evita repetir recomendações recentes
+        candidatos = livros
 
     usados = session.get("livros_clima_usados", [])
 
@@ -254,7 +256,6 @@ def gerar_recomendacao_climatica(clima):
     livro_escolhido = random.choice(disponiveis)
 
     usados.append(livro_escolhido.titulo)
-
     session["livros_clima_usados"] = usados[-10:]
 
     return {
@@ -296,6 +297,7 @@ class Usuario(db.Model, UserMixin):
     nome = db.Column(db.String(80))
     email = db.Column(db.String(120), unique=True)
     senha = db.Column(db.String(200))
+    data_nascimento = db.Column(db.Date, nullable=True)
 
     profile_pic = db.Column(db.String(200), default="default.png")
 
@@ -339,6 +341,7 @@ class Venda(db.Model):
 
 class RespostaQuiz(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, nullable=True)
 
     genero = db.Column(db.String(100), nullable=False)
     romance = db.Column(db.String(100), nullable=False)
@@ -441,7 +444,9 @@ def atualizar_conquistas(usuario):
             "nome": "Leitor curioso",
             "descricao": "Complete o quiz literário.",
             "recompensa": "🧠 Descobridor de histórias",
-            "condicao": RespostaQuiz.query.count() >= 1
+            "condicao": RespostaQuiz.query.filter_by(
+                usuario_id=usuario.id
+            ).count() >= 1
         }
     ]
 
@@ -504,10 +509,6 @@ def conquistas():
 def index():
     return render_template("index.html")
     
-@app.route("/debug_users")
-def debug_users():
-    usuarios = Usuario.query.all()
-    return "<br>".join([f"{u.email} - {u.senha}" for u in usuarios])
 
 @app.context_processor
 def inject_user():
@@ -645,9 +646,11 @@ def admin():
 
     livros_bem_avaliados = livros_bem_avaliados[:5]
 
+    livros = LivroDB.query.all()
+
     return render_template(
         "admin.html",
-        catalogo=catalogo,
+        catalogo=LivroDB.query.all(),
         total_vendas=total_vendas,
         faturamento=faturamento,
         total_avaliacoes=total_avaliacoes,
@@ -1018,7 +1021,18 @@ def quiz():
         "livro_favorito": request.form.get("livro_favorito")
     }
 
+    if "email" not in session:
+        return redirect("/login")
+
+    usuario = Usuario.query.filter_by(
+        email=session["email"]
+    ).first()
+
+    if not usuario:
+        return redirect("/login")
+
     nova_resposta = RespostaQuiz(
+        usuario_id=usuario.id,
         genero=respostas["genero"],
         romance=respostas["romance"],
         clima=respostas["clima"],
@@ -1032,14 +1046,7 @@ def quiz():
     db.session.add(nova_resposta)
     db.session.commit()
 
-    if "email" in session:
-
-        usuario = Usuario.query.filter_by(
-            email=session["email"]
-        ).first()
-
-        if usuario:
-            atualizar_conquistas(usuario)
+    atualizar_conquistas(usuario)
 
     return redirect("/resultado_quiz")
 
@@ -1049,40 +1056,50 @@ def adicionar_livro():
     if "email" not in session:
         return redirect("/login")
 
-    usuario = Usuario.query.filter_by(email=session["email"]).first()
+    usuario = Usuario.query.filter_by(
+        email=session["email"]
+    ).first()
 
     if not usuario or not usuario.is_admin:
         return redirect("/catalogo")
 
-    titulo = request.form["titulo"]
-    autor = request.form["autor"]
-    genero = request.form["genero"]
-    preco = float(request.form["preco"].strip().replace(",", "."))
+    titulo = request.form["titulo"].strip()
+    autor = request.form["autor"].strip()
+    genero = request.form["genero"].strip()
+    preco = float(
+        request.form["preco"].strip().replace(",", ".")
+    )
 
-    file = request.files["imagem"]
+    livro_existente = LivroDB.query.filter_by(
+        titulo=titulo
+    ).first()
 
-    if file:
+    if livro_existente:
+        return "Já existe um livro com esse título.", 400
+
+    file = request.files.get("imagem")
+
+    if file and file.filename:
         filename = secure_filename(file.filename)
 
-        path = os.path.join(
-            "static",
-            "imagens",
-            filename
-        )
+        pasta = os.path.join("static", "imagens")
+        os.makedirs(pasta, exist_ok=True)
 
+        path = os.path.join(pasta, filename)
         file.save(path)
     else:
         filename = "sem-capa.png"
 
-    livro = Livro(
-        titulo,
-        autor,
-        genero,
-        preco,
-        filename 
+    novo_livro = LivroDB(
+        titulo=titulo,
+        autor=autor,
+        genero=genero,
+        preco=preco,
+        imagem=filename
     )
 
-    catalogo.append(livro)
+    db.session.add(novo_livro)
+    db.session.commit()
 
     return redirect("/catalogo")
 
@@ -1092,7 +1109,13 @@ def resultado_quiz():
     if "email" not in session:
         return redirect("/login")
 
-    resposta = RespostaQuiz.query.order_by(
+    usuario = Usuario.query.filter_by(
+        email=session["email"]
+    ).first()
+
+    resposta = RespostaQuiz.query.filter_by(
+        usuario_id=usuario.id
+    ).order_by(
         RespostaQuiz.id.desc()
     ).first()
 
@@ -1148,16 +1171,38 @@ def resultado_quiz():
 def cadastro():
 
     if request.method == "POST":
-        nome = request.form["nome"]
-        email = request.form["email"]
-        senha = request.form["senha"]
 
-        codigo = random.randint(100000,999999)
+        nome = request.form.get("nome", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        senha = request.form.get("senha", "")
+        nascimento = request.form.get("data_nascimento", "")
+
+        if not nome or not email or not senha or not nascimento:
+            return "Preencha todos os campos."
+
+        if len(senha) < 8:
+            return "A senha precisa ter pelo menos 8 caracteres."
+
+        try:
+            data_nascimento = date.fromisoformat(nascimento)
+        except ValueError:
+            return "Data de nascimento inválida."
+
+        if data_nascimento >= date.today():
+            return "Informe uma data de nascimento válida."
+
+        existe = Usuario.query.filter_by(email=email).first()
+
+        if existe:
+            return "Esse e-mail já está cadastrado."
+
+        codigo = random.randint(100000, 999999)
 
         session["codigo"] = str(codigo)
         session["nome"] = nome
         session["email_temp"] = email
         session["senha_temp"] = generate_password_hash(senha)
+        session["nascimento_temp"] = nascimento
 
         msg = Message(
             "Código de verificação - Ink & Dreams",
@@ -1172,11 +1217,13 @@ Seu código de verificação é:
 
 {codigo}
 
-Digite esse código para finalizar o cadastro.
+Digite esse código para finalizar seu cadastro.
 """
 
         mail.send(msg)
+
         return redirect("/verificar")
+
     return render_template("cadastro.html")
 
 @app.route("/verificar", methods=["GET", "POST"])
@@ -1196,7 +1243,10 @@ def verificar():
         usuario = Usuario(
             nome=session["nome"],
             email=session["email_temp"],
-            senha=session["senha_temp"]
+            senha=session["senha_temp"],
+            data_nascimento=date.fromisoformat(
+                session["nascimento_temp"]
+            )
         )
 
         existe = Usuario.query.filter_by(email=usuario.email).first()
@@ -1210,7 +1260,10 @@ def verificar():
         db.session.add(usuario)
         db.session.commit()
 
-        session["email"] = usuario.email
+        email_usuario = usuario.email
+
+        session.clear()
+        session["email"] = email_usuario
 
         return redirect("/catalogo")
 
@@ -1221,8 +1274,8 @@ def login():
 
     if request.method == "POST":
 
-        email = request.form["email"].strip()
-        senha = request.form["senha"]
+        email = request.form.get("email", "").strip().lower()
+        senha = request.form.get("senha", "")
 
         usuario = Usuario.query.filter_by(
             email=email
@@ -1232,10 +1285,16 @@ def login():
             usuario.senha,
             senha
         ):
+
+            session.clear()
             session["email"] = usuario.email
+
             return redirect("/catalogo")
 
-        return "Login inválido"
+        return render_template(
+            "login.html",
+            erro="E-mail ou senha incorretos."
+        )
 
     return render_template("login.html")
 
@@ -1324,7 +1383,7 @@ def catalogo_livros():
 def resultado_clima():
 
     if "email" not in session:
-        return redirect("/cadastro")
+        return redirect("/login")
 
     cidade = request.args.get("cidade", "").strip()
 
@@ -1354,6 +1413,9 @@ def resultado_clima():
 
         recomendacao = gerar_recomendacao_climatica(clima)
 
+        if not recomendacao:
+            return "Nenhum livro cadastrado para recomendação.", 404
+
         return render_template(
             "resultado_clima.html",
             clima=clima,
@@ -1368,26 +1430,17 @@ def resultado_clima():
 
 @app.route("/livro/<titulo>")
 def pagina_livro(titulo):
-    livro_encontrado = None
+    livro_encontrado = LivroDB.query.filter_by(
+        titulo=titulo
+    ).first()
 
-    for livro in catalogo:
-        if livro.titulo == titulo:
-            livro_encontrado = livro
-            break
-
-    if livro_encontrado is None:
+    if not livro_encontrado:
         return "Livro não encontrado", 404
 
-    relacionados = []
-
-    for livro in catalogo:
-        if (
-            livro.genero.lower() == livro_encontrado.genero.lower()
-            and livro.titulo != livro_encontrado.titulo
-        ):
-            relacionados.append(livro)
-
-    relacionados = relacionados[:4]
+    relacionados = LivroDB.query.filter(
+        LivroDB.genero == livro_encontrado.genero,
+        LivroDB.titulo != livro_encontrado.titulo
+    ).limit(4).all()
 
     avaliacoes = Avaliacao.query.filter_by(
         livro_titulo=livro_encontrado.titulo
@@ -1420,6 +1473,7 @@ def pagina_livro(titulo):
         avaliacoes=avaliacoes_com_usuarios,
         media=media
     )
+
 
 @app.route("/remover_favorito/<titulo>")
 def remover_favorito(titulo):
@@ -1466,12 +1520,12 @@ def pesquisa():
     resultados = []
     if termo:
         termo = termo.lower()
-        for livro in catalogo:
+        for livro in LivroDB.query.all():
             if termo in livro.titulo.lower():
                 resultados.append(livro)
 
     else:
-        resultados = catalogo
+        resultados = LivroDB.query.all()
 
     return render_template(
         "catalogo.html",
@@ -1482,7 +1536,7 @@ def pesquisa():
 def generos():
     generos_disponiveis = []
 
-    for livro in catalogo:
+    for livro in LivroDB.query.all():
         if livro.genero not in generos_disponiveis:
             generos_disponiveis.append(livro.genero)
 
@@ -1497,7 +1551,7 @@ def genero(genero):
 
     resultados = []
 
-    for livro in catalogo:
+    for livro in LivroDB.query.all():
         if livro.genero.lower() == genero.lower():
             resultados.append(livro)
 
@@ -1509,7 +1563,12 @@ def genero(genero):
 @app.route("/recomendacao")
 def recomendacao():
 
-    livro = random.choice(catalogo)
+    livros = LivroDB.query.all()
+
+    if not livros:
+        return "Nenhum livro cadastrado.", 404
+
+    livro = random.choice(livros)
 
     return render_template(
         "recomendacao.html",
@@ -1519,7 +1578,7 @@ def recomendacao():
 @app.route("/quantidade")
 def quantidade():
 
-    total = len(catalogo)
+    total = LivroDB.query.count()
 
     return f"Temos {total} livros cadastrados."
 
@@ -1536,10 +1595,9 @@ def favoritos():
 
     print("Favoritos:", usuario.favoritos_json)
 
-    livros_favoritos = [
-        livro for livro in catalogo
-        if livro.titulo in usuario.favoritos_json
-    ]
+    livros_favoritos = LivroDB.query.filter(
+        LivroDB.titulo.in_(usuario.favoritos_json or [])
+    ).all()
 
     print("Encontrados:", [livro.titulo for livro in livros_favoritos])
 
@@ -1619,157 +1677,9 @@ def alterar_quantidade(indice, acao):
 
     return redirect("/carrinho")
 
-@app.route("/adicionar_carrinho/<path:titulo>")
-def adicionar_carrinho(titulo):
-
-    print("================================")
-    print("LIVRO RECEBIDO:", titulo)
-    print("================================")
-
-    if "email" not in session:
-        return redirect("/login")
-
-    usuario = Usuario.query.filter_by(
-        email=session["email"]
-    ).first()
-
-    if not usuario:
-        return redirect("/cadastro")
-
-    formato = request.args.get(
-        "formato",
-        "capa_comum"
-    )
-
-    carrinho = (usuario.carrinho_json or []).copy()
-
-    # Verifica se o livro já está no carrinho
-    for item in carrinho:
-
-        if (
-            item["titulo"] == titulo
-            and item["formato"] == formato
-        ):
-
-            item["quantidade"] = (
-                item.get("quantidade", 1) + 1
-            )
-
-            usuario.carrinho_json = carrinho
-
-            db.session.commit()
-
-            return redirect("/carrinho")
-
-    # Se ainda não estiver no carrinho
-    for livro in catalogo:
-
-        if livro.titulo == titulo:
-
-            carrinho.append({
-                "titulo": livro.titulo,
-                "autor": livro.autor,
-                "preco": livro.preco,
-                "imagem": livro.imagem,
-                "formato": formato,
-                "quantidade": 1
-            })
-
-            usuario.carrinho_json = carrinho
-
-            db.session.commit()
-
-            print("LIVRO ADICIONADO:", livro.titulo)
-
-            return redirect("/carrinho")
-
-    print("LIVRO NÃO ENCONTRADO:", titulo)
-
-    return "Livro não encontrado", 404
-
-@app.route("/remover_carrinho/<int:indice>")
-def remover_carrinho(indice):
-
-    if "email" not in session:
-        return redirect("/login")
-
-    usuario = Usuario.query.filter_by(
-        email=session["email"]
-    ).first()
-
-    if not usuario:
-        return redirect("/login")
-
-    carrinho = (usuario.carrinho_json or []).copy()
-
-    if 0 <= indice < len(carrinho):
-        carrinho.pop(indice)
-
-    usuario.carrinho_json = carrinho
-
-    db.session.commit()
-
-    return redirect("/carrinho")
-
-
-@app.route("/checkout", methods=["GET", "POST"])
-def checkout():
-
-    if "email" not in session:
-        return redirect("/login")
-
-    usuario = Usuario.query.filter_by(
-        email=session["email"]
-    ).first()
-
-    if not usuario:
-        return redirect("/login")
-
-    carrinho = usuario.carrinho_json or []
-
-    total = sum(
-        item["preco"] * item.get("quantidade", 1)
-        for item in carrinho
-    )
-
-    if request.method == "POST":
-
-        usuario.nome = request.form["nome"].strip()
-        usuario.cep = request.form["cep"]
-        usuario.rua = request.form["rua"]
-        usuario.numero = request.form["numero"]
-        usuario.complemento = request.form.get("complemento", "")
-        usuario.bairro = request.form["bairro"]
-        usuario.cidade = request.form["cidade"]
-        usuario.estado = request.form["estado"]
-
-        db.session.commit()
-
-        endereco = {
-            "nome": usuario.nome,
-            "cep": usuario.cep,
-            "rua": usuario.rua,
-            "numero": usuario.numero,
-            "complemento": usuario.complemento,
-            "bairro": usuario.bairro,
-            "cidade": usuario.cidade,
-            "estado": usuario.estado
-        }
-
-        session["endereco"] = endereco
-
-        return redirect("/pagar")
-
-    return render_template(
-        "checkout.html",
-        carrinho=carrinho,
-        total=total,
-        usuario=usuario
-    )
-
-
 @app.route("/confirmar_compra")
 def confirmar_compra():
+
     if "email" not in session:
         return redirect("/login")
 
@@ -1780,55 +1690,71 @@ def confirmar_compra():
     if not usuario:
         return redirect("/cadastro")
 
-    itens_comprados = usuario.carrinho_json.copy()
+    itens_comprados = (usuario.carrinho_json or []).copy()
+
+    if not itens_comprados:
+        return redirect("/carrinho")
+
+    ebooks_para_enviar = []
 
     for item in itens_comprados:
 
-        livro_encontrado = None
+        livro = LivroDB.query.filter_by(
+            titulo=item["titulo"]
+        ).first()
 
-        for livro in catalogo:
-            if livro.titulo == item["titulo"]:
-                livro_encontrado = livro
-                break
+        if not livro:
+            return "Livro não encontrado.", 404
 
-        if livro_encontrado:
+        formato = item.get("formato")
 
-            quantidade = item.get("quantidade", 1)
+        formatos_disponiveis = {
+            "capa_comum": livro.capa_comum,
+            "capa_dura": livro.capa_dura,
+            "ebook": livro.ebook
+        }
 
-            for _ in range(quantidade):
+        if formato not in formatos_disponiveis or not formatos_disponiveis[formato]:
+            return "Formato indisponível.", 400
 
-                venda = Venda(
-                    usuario_id=usuario.id,
-                    livro_titulo=livro_encontrado.titulo,
-                    genero=livro_encontrado.genero,
-                    preco=item["preco"]
-                )
+        quantidade = item.get("quantidade", 1)
 
-                db.session.add(venda)
+        if not isinstance(quantidade, int) or quantidade < 1:
+            return "Quantidade inválida.", 400
 
-        if item["formato"] == "ebook":
+        for _ in range(quantidade):
 
-            titulo = item["titulo"]
-            pdf_path = f"static/ebooks/{titulo}.pdf"
+            venda = Venda(
+                usuario_id=usuario.id,
+                livro_titulo=livro.titulo,
+                genero=livro.genero,
+                preco=livro.preco
+            )
 
-            try:
-                enviar_ebook(
-                    usuario.email,
-                    titulo,
-                    pdf_path
-                )
+            db.session.add(venda)
 
-            except:
-                print(
-                    "Erro ao enviar ebook:",
-                    titulo
-                )
+        if formato == "ebook":
+            ebooks_para_enviar.append(livro.titulo)
 
     usuario.carrinho_json = []
 
     db.session.commit()
 
     atualizar_conquistas(usuario)
+
+    for titulo in ebooks_para_enviar:
+
+        pdf_path = f"static/ebooks/{titulo}.pdf"
+
+        try:
+            enviar_ebook(
+                usuario.email,
+                titulo,
+                pdf_path
+            )
+
+        except Exception as erro:
+            print("Erro ao enviar ebook:", erro)
 
     return render_template(
         "sucesso.html",
@@ -2001,6 +1927,22 @@ def avaliar(titulo):
 
 with app.app_context():
 
+    db.create_all()
+
+    colunas_quiz = {
+        coluna["name"]
+        for coluna in inspect(db.engine).get_columns("resposta_quiz")
+    }
+
+    if "usuario_id" not in colunas_quiz:
+        with db.engine.begin() as conexao:
+            conexao.execute(
+                text(
+                    "ALTER TABLE resposta_quiz "
+                    "ADD COLUMN usuario_id INTEGER"
+                )
+            )
+
     colunas_existentes = {
         coluna["name"]
         for coluna in inspect(db.engine).get_columns("usuario")
@@ -2013,7 +1955,8 @@ with app.app_context():
         "complemento": "VARCHAR(100)",
         "bairro": "VARCHAR(100)",
         "cidade": "VARCHAR(100)",
-        "estado": "VARCHAR(2)"
+        "estado": "VARCHAR(2)",
+        "data_nascimento": "DATE"
     }
 
     with db.engine.begin() as conexao:

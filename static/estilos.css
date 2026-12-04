@@ -5530,3 +5530,79 @@ color: #ffffff !important;
         font-size: 30px;
     }
 }
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 85px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #4a1822;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    color: #c9a45c;
+}
+
+/* ========================================
+   ÍCONE DE VISUALIZAÇÃO DA SENHA
+======================================== */
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 45px;
+}
+
+.password-wrapper .toggle-password {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 25px;
+    height: 25px;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    color: #4a1822;
+
+    cursor: pointer;
+    z-index: 2;
+}
+
+.password-wrapper .toggle-password i {
+    font-size: 16px;
+}
+
+.password-wrapper .toggle-password:hover {
+    color: #c9a45c;
+}
