@@ -1103,6 +1103,54 @@ def adicionar_livro():
 
     return redirect("/catalogo")
 
+
+@app.route("/adicionar_carrinho/<path:titulo>")
+def adicionar_carrinho(titulo):
+
+    if "email" not in session:
+        return redirect("/login")
+
+    usuario = Usuario.query.filter_by(
+        email=session["email"]
+    ).first()
+
+    if not usuario:
+        return redirect("/cadastro")
+
+    livro = LivroDB.query.filter_by(
+        titulo=titulo
+    ).first()
+
+    if not livro:
+        return "Livro não encontrado", 404
+
+    carrinho = list(usuario.carrinho_json or [])
+
+    item_existente = next(
+        (item for item in carrinho if item["titulo"] == livro.titulo),
+        None
+    )
+
+    if item_existente:
+        item_existente["quantidade"] = (
+            item_existente.get("quantidade", 1) + 1
+        )
+    else:
+        carrinho.append({
+            "titulo": livro.titulo,
+            "autor": livro.autor,
+            "preco": float(livro.preco),
+            "imagem": livro.imagem,
+            "quantidade": 1
+        })
+
+    usuario.carrinho_json = carrinho
+
+    db.session.commit()
+
+    return redirect("/carrinho")
+
+
 @app.route("/resultado_quiz")
 def resultado_quiz():
 
