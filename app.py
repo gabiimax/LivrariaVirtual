@@ -535,7 +535,7 @@ def endereco():
 
         session["endereco"] = endereco
 
-        return redirect(url_for("pagamento"))
+        return redirect(url_for("pagar"))
 
     return render_template("endereco.html")
 
@@ -1151,6 +1151,31 @@ def adicionar_carrinho(titulo):
     return redirect("/carrinho")
 
 
+@app.route("/remover_carrinho/<int:indice>")
+def remover_carrinho(indice):
+
+    if "email" not in session:
+        return redirect("/login")
+
+    usuario = Usuario.query.filter_by(
+        email=session["email"]
+    ).first()
+
+    if not usuario:
+        return redirect("/cadastro")
+
+    carrinho = list(usuario.carrinho_json or [])
+
+    if 0 <= indice < len(carrinho):
+        carrinho.pop(indice)
+
+        usuario.carrinho_json = carrinho
+        db.session.commit()
+
+    return redirect("/carrinho")
+
+
+
 @app.route("/resultado_quiz")
 def resultado_quiz():
 
@@ -1543,7 +1568,7 @@ def remover_favorito(titulo):
 
     return redirect("/favoritos")
 
-@app.route("/favoritar/<titulo>")
+@app.route("/favoritar/<path:titulo>")
 def favoritar(titulo):
 
     if "email" not in session:
@@ -1556,9 +1581,15 @@ def favoritar(titulo):
     if not usuario:
         return redirect("/cadastro")
 
-    if titulo not in usuario.favoritos_json:
-        usuario.favoritos_json.append(titulo)
-        db.session.commit()
+    favoritos = list(usuario.favoritos_json or [])
+
+    if titulo not in favoritos:
+        favoritos.append(titulo)
+
+    # Atribui uma nova lista para o SQLAlchemy detectar a alteração
+    usuario.favoritos_json = favoritos
+
+    db.session.commit()
 
     return redirect("/catalogo")
 
